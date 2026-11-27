@@ -138,7 +138,14 @@ footer{color:var(--mute);font-size:13.5px;border-top:1px solid var(--line);margi
 .secsl{background-color:var(--deep);color:#f4f1e8;border:0;display:flex;flex-direction:column;justify-content:center;gap:16px}
 .secsl .pg{color:rgba(244,241,232,.6)}.secsl .pg i{background:rgba(244,241,232,.2)}
 .secsl .ic{font-size:42px;color:#ffb3b6}
-.secsl h2{color:#f4f1e8;font-size:clamp(32px,5vw,56px);margin:0}
+.secsl.hasbg{isolation:isolate;overflow:hidden}
+.secsl.hasbg::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bgi) center/cover no-repeat;filter:grayscale(1) brightness(.62);opacity:.2;pointer-events:none}
+.secsl.hasbg.inv::before{filter:grayscale(1) invert(1) brightness(.62)}
+.secno{font-family:var(--serif);font-weight:700;font-size:clamp(48px,7vw,88px);line-height:1;color:#ff8d82}
+.secsl p.secq{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 20px;opacity:1;max-width:30em}
+.secsl p.secq b{display:block;font-size:13px;font-weight:700;letter-spacing:.1em;color:#f2c56b;margin-bottom:2px}
+.secsl h2{color:#f4f1e8;font-size:clamp(32px,5vw,56px);margin:0;padding-bottom:0}
+.secsl h2::after{display:none}
 .secsl p{font-size:clamp(18px,2.2vw,23px);opacity:.82;margin:0;max-width:26em}
 .cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .panel{background:var(--soft);border-radius:16px;padding:20px 22px}
@@ -169,18 +176,24 @@ blockquote::before{content:"“";display:block;font-size:2.2em;line-height:.6;co
 .ask{background:color-mix(in srgb,var(--red) 8%,var(--paper));border:1px solid color-mix(in srgb,var(--red) 30%,transparent);border-radius:16px;padding:18px 20px;font-size:clamp(16.5px,1.8vw,19px);line-height:1.75}
 .ask b{display:block;color:var(--red);font-size:14px;margin-bottom:4px}
 figure{margin:0}
-.pic{border-radius:14px;overflow:hidden;background:var(--soft);cursor:zoom-in;border:0;padding:10px;display:block;width:100%}
-.pic img{width:100%;max-height:60vh;object-fit:contain;background:var(--soft)}
+.pic{border-radius:14px;overflow:hidden;background:var(--soft);cursor:zoom-in;border:0;padding:16px;display:grid;place-items:center;width:100%;--mh:60vh}
+.pic img{display:block;width:min(100%,calc(var(--mh) * var(--ar,1.4)));aspect-ratio:var(--ar,1.4);height:auto;object-fit:contain;background:#fff;border:5px solid #fff;border-radius:2px;box-shadow:0 1px 2px rgba(20,25,60,.14),0 12px 26px rgba(20,25,60,.16)}
 figcaption{font-size:14.5px;margin-top:8px;line-height:1.6}
 figcaption small{display:block;color:var(--mute);font-size:12px}
-.imgsl{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start}
+.imgsl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(20px,3vw,40px);align-items:center}
+.imgsl figure{order:2}
 .gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
-.gal .pic img{height:min(38vh,320px);max-height:none;object-fit:contain}
+.gal .pic{--mh:min(38vh,320px);height:calc(var(--mh) + 42px)}
 .note{margin-top:18px;font-family:var(--serif);font-size:clamp(18px,2vw,21px);color:var(--red)}
 .item{margin-bottom:22px}
 .qq{font-weight:700;font-size:clamp(17px,1.9vw,20px);margin-bottom:10px;line-height:1.6}
 .opts{display:flex;flex-wrap:wrap;gap:10px}
-.opt{min-height:48px;padding:8px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);text-align:left;font-size:16px;line-height:1.5;transition:border-color .15s}
+.opt{min-height:48px;padding:8px 18px 8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);text-align:left;font-size:16px;line-height:1.5;transition:border-color .15s;display:inline-flex;align-items:center;gap:10px}
+.opt b{flex:none;width:1.75em;height:1.75em;border-radius:50%;background:var(--ind);color:#fff;font-size:.8em;display:grid;place-items:center;line-height:1}
+.opt.right b{background:#2c7a6a}.opt.wrong b{background:var(--red)}
+.chk .qq{font-family:var(--serif);color:var(--ind);font-size:clamp(20px,2.5vw,27px);line-height:1.5;margin-bottom:16px}
+.chk .opts{display:grid;gap:10px}
+.chk .opt{width:100%;min-height:54px;font-size:clamp(16px,1.8vw,19px)}
 .opt:hover{border-color:var(--ind)}
 .opt.right{border-color:#2c7a6a;background:color-mix(in srgb,#2c7a6a 12%,var(--paper))}
 .opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--paper))}
@@ -195,6 +208,28 @@ figcaption small{display:block;color:var(--mute);font-size:12px}
 .mind .c{justify-self:center;background-color:var(--deep);color:#f4f1e8;border-radius:999px;padding:12px 32px;font-family:var(--serif);font-size:clamp(20px,2.6vw,26px)}
 .mind .bs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
 .mind ul{margin:0;padding-left:1.1em;font-size:16.5px}
+/* lecture cover page */
+.page.covsl{background:var(--deep);border:0;color:#f4f1e8;display:grid;grid-template-columns:61fr 39fr}
+.covt{padding:clamp(16px,6cqh,60px) clamp(18px,4.6cqw,68px);display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,3cqh,26px);min-width:0}
+.covk{font-size:clamp(10px,1.35cqw,14px);letter-spacing:.2em;opacity:.6}
+.covn{display:flex;align-items:center;gap:clamp(10px,1.7cqw,22px)}
+.covn b{font-family:var(--serif);font-size:clamp(46px,9.5cqw,112px);line-height:1;color:#ff8d82}
+.covn span{border-left:1px solid rgba(244,241,232,.3);padding-left:clamp(10px,1.7cqw,22px);font-weight:700;font-size:clamp(14px,2cqw,23px);line-height:1.5}
+.covn small{display:block;font-weight:400;font-size:.76em;color:#f2c56b}
+.page h2.covh{font-family:var(--serif);font-weight:700;font-size:clamp(16px,min(4.3cqw,calc(50cqw / var(--tl,12))),52px);line-height:1.32;margin:0;padding:0;color:#fff;white-space:nowrap}
+.page h2.covh::after{display:none}
+.covq{margin:0;font-size:clamp(13px,1.85cqw,21px);opacity:.8;line-height:1.7;max-width:28em;padding-left:.9em;border-left:3px solid var(--red)}
+.covp{position:relative;min-height:0;border-left:5px solid var(--red);background:#1b214d}
+.covp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.covp img.ls{display:none}
+.covp small{position:absolute;left:0;right:0;bottom:0;padding:4px 10px;font-size:10px;line-height:1.5;color:#fff;background:rgba(0,0,0,.45);text-align:right}
+@container (orientation:portrait){
+ .page.covsl{grid-template-columns:minmax(0,1fr);grid-template-rows:42fr 58fr}
+ .covp{order:-1;border-left:0;border-bottom:5px solid var(--red)}
+ .covp img.pt{display:none}.covp img.ls{display:block}
+ .covt{padding:5cqw 6cqw;gap:clamp(8px,2.2cqh,20px)}
+ .covk{font-size:clamp(10px,2.8cqw,13px)}.covn b{font-size:clamp(46px,15cqw,88px)}.covn span{font-size:clamp(14px,4.2cqw,20px)}.page h2.covh{font-size:clamp(16px,min(6.4cqw,calc(86cqw / var(--tl,12))),40px)}.covq{font-size:clamp(14px,3.9cqw,18px)}
+}
 /* controls & notes */
 .ctrl{display:flex;align-items:center;gap:8px;margin-top:8px}
 .ctrl input[type=range]{flex:1;accent-color:var(--red);height:44px}
@@ -226,7 +261,7 @@ figcaption small{display:block;color:var(--mute);font-size:12px}
 .toc button span{color:var(--mute);font-variant-numeric:tabular-nums;width:2em;flex:none}
 .toc .s{font-weight:700;color:var(--ind)}
 .loading{padding:100px 20px;text-align:center;color:var(--mute)}
-@media(max-width:900px){.cover .wrap,.hook,.imgsl,.case,.lhead .wrap{grid-template-columns:minmax(0,1fr)}.lhead .hero{display:none}}
+@media(max-width:900px){.cover .wrap,.hook,.imgsl,.case,.lhead .wrap{grid-template-columns:minmax(0,1fr)}.lhead .hero{display:none}.imgsl figure{order:0}}
 @media(max-width:640px){
  body{font-size:16.5px}
  .cols2{grid-template-columns:minmax(0,1fr)}
@@ -251,9 +286,9 @@ body.mode-slides .ronly{display:none}
 .page.tasksl{border:2px solid color-mix(in srgb,var(--red) 55%,transparent)}
 .page .fit{position:absolute;left:0;top:0;transform-origin:0 0;padding:clamp(18px,3.6cqh,40px) clamp(18px,4cqw,56px)}
 .page.secsl .fit{display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:100%}
-.page .pic img{max-height:58cqh}
-.page .gal .pic img{height:40cqh}
-.page .hook .pic img{max-height:62cqh}
+.page .pic{--mh:58cqh}
+.page .gal .pic{--mh:40cqh}
+.page .hook .pic{--mh:62cqh}
 .page .src{margin-top:18px}
 .page.scrolly{overflow-y:auto;overscroll-behavior:contain}
 .flip{z-index:3;pointer-events:none;box-shadow:-18px 0 40px rgba(10,14,40,.22)}
@@ -281,7 +316,7 @@ body.mode-slides .ronly{display:none}
  .present{padding:8px 8px 0}
  .present .ctrl{position:static;padding:4px 2px calc(6px + env(safe-area-inset-bottom));border:0;background:none;backdrop-filter:none}
  .hint{display:none}
- .page .pic img{max-height:38cqh}.page .gal .pic img{height:24cqh}.page .hook .pic img{max-height:34cqh}
+ .page .pic{--mh:38cqh;padding:10px}.page .gal .pic{--mh:24cqh}.page .hook .pic{--mh:34cqh}.pic img{border-width:3px}
  .page .gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .page .panel{padding:12px 14px;border-radius:12px}.page .cards,.page .cols2,.page .steps{gap:8px}.page .cards .ic{display:none}.page .pts{gap:8px}.page .panel h3{margin-bottom:4px}.page .ask{padding:12px 14px}.page .pg{margin-bottom:10px}.page .src{margin-top:12px}
  .page .steps .panel{padding:12px 14px 12px 46px}.page .steps .panel::before{top:12px;left:14px;font-size:22px}
@@ -308,17 +343,17 @@ const say=t=>esc(t).replace(/（预期(?:回答)?[：:]([^）]*)）/g,'<span cla
 const LET='ABCDEFGH';
 const list=(a,cls='pts')=>`<ul class="${cls}">${(a||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`;
 
-function pic(src,cap,credit){
+function pic(src,cap,credit,ar){
   if(!src)return'';
-  return `<figure><button class="pic" data-src="${esc(src)}" data-cap="${esc((cap||'')+(credit?' · '+credit:''))}" aria-label="放大图片 ${esc(cap)}"><img loading="lazy" decoding="async" src="${esc(src)}" alt="${esc(cap)}"></button>${cap||credit?`<figcaption>${esc(cap)}${credit?`<small>图片：${esc(credit)}</small>`:''}</figcaption>`:''}</figure>`;
+  return `<figure><button class="pic" style="--ar:${+ar||1.4}" data-src="${esc(src)}" data-cap="${esc((cap||'')+(credit?' · '+credit:''))}" aria-label="放大图片 ${esc(cap)}"><img loading="lazy" decoding="async" src="${esc(src)}" alt="${esc(cap)}"></button>${cap||credit?`<figcaption>${esc(cap)}${credit?`<small>图片：${esc(credit)}</small>`:''}</figcaption>`:''}</figure>`;
 }
-const quizItem=it=>`<div class="item" data-ans="${esc(it.answer)}"><div class="qq">${esc(it.q)}</div><div class="opts">${(it.options||[]).map((o,i)=>`<button class="opt" data-k="${LET[i]}">${LET[i]}　${esc(o)}</button>`).join('')}</div><div class="why"><b>答案 ${esc(it.answer)}</b>　${esc(it.why)}</div></div>`;
+const quizItem=it=>`<div class="item" data-ans="${esc(it.answer)}"><div class="qq">${esc(it.q)}</div><div class="opts">${(it.options||[]).map((o,i)=>`<button class="opt" data-k="${LET[i]}"><b>${LET[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><div class="why"><b>答案 ${esc(it.answer)}</b>　${esc(it.why)}</div></div>`;
 const R={
- hook:s=>`<div class="hook"><div><span class="tag">${ic('question')} 本讲问题</span><div class="big">${esc(s.question)}</div>${s.sub?`<p class="lead">${esc(s.sub)}</p>`:''}</div>${pic(s.img,'',s.credit)}</div>`,
+ hook:s=>`<div class="hook"><div><span class="tag">${ic('question')} 本讲问题</span><div class="big">${esc(s.question)}</div>${s.sub?`<p class="lead">${esc(s.sub)}</p>`:''}</div>${pic(s.img,'',s.credit,s.ar)}</div>`,
  objectives:s=>`<h2>学完本讲，你能……</h2><div class="cards">${[['know','知识','book'],['can','能力','pen'],['value','素养','heart']].filter(x=>s[x[0]]&&s[x[0]].length).map(([k,l,i])=>`<div class="panel"><div class="ic">${ic(i)}</div><h3>${l}</h3>${list(s[k].map(p=>p.replace(/^学完本讲，你能/,'')),'pts dots')}</div>`).join('')}</div>${s.key?`<div class="ask" style="margin-top:18px"><b>重点</b>${esc(s.key)}<b style="margin-top:8px">难点</b>${esc(s.difficult)}</div>`:''}`,
  quiz:s=>`<span class="tag">${ic('check')} ${esc(s.mode||'小测')}</span><h2>${s.mode==='后测'?'学完了，再答一次':'先凭直觉答一答'}</h2>${(s.items||[]).map(quizItem).join('')}`,
- check:s=>`<span class="tag">${ic('check')} 即时检测</span>${quizItem(s)}`,
- section:s=>`<div class="ic">${ic(s.icon)}</div><h2>${esc(s.title)}</h2>${s.question?`<p>${esc(s.question)}</p>`:''}`,
+ check:s=>`<span class="tag">${ic('check')} 即时检测</span><div class="chk">${quizItem(s)}</div>`,
+ section:s=>`<div class="secno">${pad(s.no||1)}</div><h2>${esc(s.title)}</h2>${s.question?`<p class="secq"><b>想一想</b>${esc(s.question)}</p>`:''}`,
  bullets:s=>`<h2>${esc(s.title)}</h2>${list(s.points)}${s.keyword?`<span class="kw">关键词　${esc(s.keyword)}</span>`:''}`,
  two_col:s=>`<h2>${esc(s.title)}</h2><div class="cols2">${[s.left,s.right].map(c=>c?`<div class="panel"><h3>${esc(c.head)}</h3>${list(c.points,'pts dots')}</div>`:'').join('')}</div>`,
  cards:s=>`<h2>${esc(s.title)}</h2><div class="cards">${(s.cards||[]).map(c=>`<div class="panel">${c.icon?`<div class="ic">${ic(c.icon)}</div>`:''}<h3>${esc(c.head)}</h3><p>${esc(c.text)}</p></div>`).join('')}</div>`,
@@ -327,17 +362,19 @@ const R={
  table:s=>`<h2>${esc(s.title)}</h2><div class="tbl"><table><thead><tr>${(s.header||[]).map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${(s.rows||[]).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
  quote:s=>`<blockquote>${esc(s.text)}</blockquote><p class="qsrc">—— ${esc(s.source)}</p>`,
  case:s=>`<span class="tag">${ic('search')} 案例</span><h2>${esc(s.name||s.title)}</h2><div class="case"><div>${s.year?`<div class="yr">${esc(s.year)}</div>`:''}${list(s.facts)}</div>${s.question?`<div class="ask"><b>想一想</b>${esc(s.question)}</div>`:''}</div>`,
- image:s=>`<h2>${esc(s.title)}</h2><div class="imgsl">${pic(s.img,s.caption,s.credit)}${list(s.points)}</div>`,
- gallery:s=>`<h2>${esc(s.title)}</h2><div class="gal">${(s.items||[]).map(it=>pic(it.img,it.caption,it.credit)).join('')}</div>${s.note?`<p class="note">${esc(s.note)}</p>`:''}`,
+ image:s=>`<h2>${esc(s.title)}</h2><div class="imgsl">${pic(s.img,s.caption,s.credit,s.ar)}${list(s.points)}</div>`,
+ gallery:s=>`<h2>${esc(s.title)}</h2><div class="gal">${(s.items||[]).map(it=>pic(it.img,it.caption,it.credit,it.ar)).join('')}</div>${s.note?`<p class="note">${esc(s.note)}</p>`:''}`,
  task:s=>`<span class="tag">${ic('users')} 课堂任务</span><h2>${esc((s.title||'').replace(/^课堂任务[：:]/,''))}</h2><div class="meta2"><span>${ic('target')}${esc(s.goal)}</span>${s.group?`<span>${ic('users')}${esc(s.group)}</span>`:''}${s.minutes?`<span>${ic('clock')}约${esc(s.minutes)}分钟</span>`:''}</div><div class="task"><ol>${(s.steps||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ol></div>${s.output?`<div class="ask" style="margin-top:18px"><b>成果</b>${esc(s.output)}</div>`:''}`,
  map:s=>`<h2>本讲小结</h2><div class="mind"><div class="c">${esc(s.center)}</div><div class="bs">${(s.branches||[]).map(b=>`<div class="panel"><h3>${esc(b.head)}</h3><ul>${(b.items||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div></div>`,
  summary:s=>`<h2>课后任务与下一讲</h2><div class="cols2"><div class="panel"><h3>${ic('note')} 课后任务</h3><p>${esc(s.homework)}</p></div><div class="panel"><h3>${ic('arrowR')} 下一讲</h3><p>${esc(s.next)}</p></div></div>${(s.resources||[]).length?`<div class="panel" style="margin-top:16px"><h3>${ic('book')} 延伸资源</h3>${list(s.resources,'pts dots')}</div>`:''}`
 };
-const sTitle=s=>s.title||s.question||s.name||({objectives:'学习目标',quiz:s.mode||'小测',check:'即时检测',quote:'名言',map:'本讲小结',summary:'课后任务与下一讲'})[s.type]||'';
+const coverHTML=s=>{const m=String(s.title).match(/^(.*?[：？])(.+)$/),ls=m?[m[1],m[2]]:[String(s.title)],tl=Math.max(...ls.map(t=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)>0x2e80||/[“”‘’]/.test(c)?1:.6),0)));return `<div class="covt"><div class="covk">艺术与科技 · ART AND TECHNOLOGY</div><div class="covn"><b>${pad(s.week)}</b><span>第${s.week}讲<small>${esc(s.unit)}</small></span></div><h2 class="covh" style="--tl:${tl.toFixed(1)}">${ls.map(esc).join('<br>')}</h2>${s.q?`<p class="covq">${esc(s.q)}</p>`:''}</div><div class="covp"><img class="pt" src="${esc(s.img)}" alt=""><img class="ls" loading="lazy" src="${esc(s.imgL)}" alt="">${s.credit?`<small>图片：${esc(s.credit)}</small>`:''}</div>`};
+const sTitle=s=>s.type==='cover'?'封面':s.title||s.question||s.name||({objectives:'学习目标',quiz:s.mode||'小测',check:'即时检测',quote:'名言',map:'本讲小结',summary:'课后任务与下一讲'})[s.type]||'';
 function slideHTML(s,i,n,sec){
   const f=R[s.type]||(x=>`<h2>${esc(x.title||'')}</h2>`);
-  const cls='sl'+(s.type==='section'?' secsl weave':'')+(s.type==='task'?' tasksl':'');
-  return `<section class="${cls}" data-i="${i}" aria-label="第${i+1}页"><div class="pg"><span>${i+1} / ${n}</span><i></i><span>${esc(sec||'')}</span></div>${f(s)}${s.src?`<div class="src">资料来源：${esc(s.src)}</div>`:''}</section>`;
+  if(s.type==='cover')return'';
+  const cls='sl'+(s.type==='section'?' secsl weave'+(s.bg?' hasbg'+(s.bgInv?' inv':''):''):'')+(s.type==='task'?' tasksl':'');
+  return `<section class="${cls}"${s.bg?` style="--bgi:url('${esc(s.bg)}')"`:''} data-i="${i}" aria-label="第${i+1}页"><div class="pg"><span>${i+1} / ${n}</span><i></i><span>${esc(sec||'')}</span></div>${f(s)}${s.src?`<div class="src">资料来源：${esc(s.src)}</div>`:''}</section>`;
 }
 function sections(S){let cur='导入';return S.map(s=>{if(s.type==='section')cur=s.title;else if(s.type==='map'||s.type==='summary')cur='小结';return cur})}
 
@@ -415,7 +452,7 @@ async function lecture(n){
   renderBody(d);if(state.mode==='read')window.scrollTo(0,0);
 }
 let deckObs=null;
-const pageCls=s=>'page'+(s.type==='section'?' secsl weave':'')+(s.type==='task'?' tasksl':'');
+const pageCls=s=>'page'+(s.type==='cover'?' covsl':'')+(s.type==='section'?' secsl weave'+(s.bg?' hasbg'+(s.bgInv?' inv':''):''):'')+(s.type==='task'?' tasksl':'');
 function inner(s,i,n,sec){const f=R[s.type]||(x=>`<h2>${esc(x.title||'')}</h2>`);return `<div class="pg"><span>${i+1} / ${n}</span><i></i><span>${esc(sec||'')}</span></div>${f(s)}${s.src?`<div class="src">资料来源：${esc(s.src)}</div>`:''}`}
 function fit(page){
   const f=page.querySelector('.fit');if(!f)return;
@@ -433,7 +470,7 @@ function renderBody(d){
   if(deckObs){deckObs.disconnect();deckObs=null}
   if(state.mode==='read'){
     document.body.classList.remove('mode-slides','lock');
-    body.innerHTML=`<article class="read">${S.map((s,i)=>slideHTML(s,i,S.length,sec[i])+(s.notes?`<p class="say">${say(s.notes)}</p>`:'')).join('')}</article>`;
+    body.innerHTML=`<article class="read">${S.map((s,i)=>s.type==='cover'?'':slideHTML(s,i,S.length,sec[i])+(s.notes?`<p class="say">${say(s.notes)}</p>`:'')).join('')}</article>`;
     return;
   }
   document.body.classList.add('mode-slides','lock');window.scrollTo(0,0);
@@ -446,7 +483,9 @@ function renderBody(d){
   <div class="sheet" id="sheet" role="dialog" aria-label="老师讲解"><button class="ib x" id="shx" aria-label="关闭">${ic('close')}</button><h3>${ic('chat')} 老师讲解</h3><p id="tk2"></p></div>`;
   const vw=document.getElementById('vw'),pg=document.getElementById('pgc'),rg=document.getElementById('rg'),ct=document.getElementById('ct'),pb=document.getElementById('pb');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const render=(el,i)=>{el.className=pageCls(S[i]);el.innerHTML=`<div class="fit">${inner(S[i],i,S.length,sec[i])}</div>`;fit(el);el.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',()=>fit(el),{once:true})})};
+  const render=(el,i)=>{el.className=pageCls(S[i]);el.style.setProperty('--bgi',S[i].bg?`url("${S[i].bg}")`:'none');
+    if(S[i].type==='cover'){el.innerHTML=coverHTML(S[i]);return}
+    el.innerHTML=`<div class="fit">${inner(S[i],i,S.length,sec[i])}</div>`;fit(el);el.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',()=>fit(el),{once:true})})};
   const show=i=>{ct.textContent=`${i+1} / ${S.length}`;rg.value=i+1;pb.style.width=((i+1)/S.length*100)+'%';
     const t=S[i].notes?say(S[i].notes):'（本页无讲解）';document.getElementById('tk').innerHTML=t;document.getElementById('tk2').innerHTML=t;
     const seen=store.get('seen')||{};seen[state.week]=i;store.set('seen',seen)};
