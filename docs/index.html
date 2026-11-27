@@ -124,8 +124,8 @@ footer{color:var(--mute);font-size:13.5px;border-top:1px solid var(--line);margi
 .deck .sl{min-height:min(64vh,660px)}
 .pg{font-size:13px;color:var(--mute);letter-spacing:.06em;margin-bottom:16px;display:flex;gap:10px;align-items:center}
 .pg i{flex:1;height:1px;background:var(--line)}
-.sl h2{font-size:clamp(24px,3.1vw,36px);margin-bottom:22px;color:var(--ind)}
-.sl .lead{font-size:clamp(17px,1.9vw,20px);color:var(--mute);max-width:34em}
+:is(.sl,.page) h2{font-size:clamp(24px,3.1vw,36px);margin-bottom:22px;color:var(--ind)}
+:is(.sl,.page) .lead{font-size:clamp(17px,1.9vw,20px);color:var(--mute);max-width:34em}
 .pts{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:p}
 .pts li{padding-left:2.1em;position:relative;font-size:clamp(17px,1.8vw,19.5px);line-height:1.75;counter-increment:p}
 .pts li::before{content:counter(p);position:absolute;left:0;top:.2em;width:1.45em;height:1.45em;border-radius:50%;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);font-size:.78em;font-weight:700;display:grid;place-items:center;line-height:1}
@@ -236,6 +236,53 @@ figcaption small{display:block;color:var(--mute);font-size:12px}
  .talk{padding:16px 18px}.talk p{font-size:16.5px}
  .collage{gap:8px}.collage figcaption b{font-size:15px}.collage figcaption{font-size:11.5px}
 }
+/* ---------- one-page presentation with page turning ---------- */
+body.lock{overflow:hidden}
+body.mode-slides .ronly{display:none}
+.present:fullscreen{height:100vh;max-width:none;background:var(--bg)}
+.present{height:calc(100dvh - var(--barh,57px));display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr) auto;gap:14px 18px;padding:14px max(2vw,12px) 10px;max-width:1680px;margin:0 auto}
+.viewer{grid-column:1;grid-row:1;position:relative;min-height:0;container-type:size;display:grid;place-items:center;perspective:2200px;touch-action:pan-y}
+.page{position:absolute;inset:auto;width:min(100cqw,calc(100cqh * 16 / 9));height:min(100cqh,calc(100cqw * 9 / 16));background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:0 2px 0 var(--line),0 22px 50px rgba(20,25,60,.10);overflow:hidden;container-type:size;transform-origin:left center;backface-visibility:hidden}
+.page.secsl{background-color:var(--deep);border:0}
+.page.tasksl{border:2px solid color-mix(in srgb,var(--red) 55%,transparent)}
+.page .fit{position:absolute;left:0;top:0;transform-origin:0 0;padding:clamp(18px,3.6cqh,40px) clamp(18px,4cqw,56px)}
+.page.secsl .fit{display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:100%}
+.page .pic img{max-height:58cqh}
+.page .gal .pic img{height:40cqh}
+.page .hook .pic img{max-height:62cqh}
+.page .src{margin-top:18px}
+.page.scrolly{overflow-y:auto;overscroll-behavior:contain}
+.flip{z-index:3;pointer-events:none;box-shadow:-18px 0 40px rgba(10,14,40,.22)}
+.pbar{position:absolute;left:0;top:0;height:4px;background:var(--red);z-index:4;transition:width .3s;border-radius:0 2px 2px 0}
+.side{grid-column:2;grid-row:1 / span 2;min-height:0;display:flex;flex-direction:column;gap:12px}
+.side .talk{margin:0;flex:1;min-height:0;overflow:auto;border-radius:18px}
+.side .talk p{font-size:16.5px;line-height:1.95}
+.present .ctrl{grid-column:1;grid-row:2;margin:0;position:static;padding:0;background:none;border:0}
+.hint{font-size:12.5px;color:var(--mute);text-align:center}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:62dvh;overflow:auto;background:var(--paper);border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.18);padding:16px 20px calc(80px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s ease}
+.sheet.open{transform:none}
+.sheet h3{font:700 15px var(--sans);color:var(--red);display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.sheet .x{position:absolute;right:10px;top:8px}
+.sheet p{font-size:16.5px;line-height:1.95;margin:0}
+.only-n{display:none}
+@media(max-width:1100px){
+ .present{grid-template-columns:minmax(0,1fr);gap:10px}
+ .side{display:none}
+ .only-n{display:inline-flex}
+}
+@media(max-width:900px),(orientation:portrait){
+ .page{width:100cqw;height:100cqh;border-radius:16px}
+}
+@media(max-width:640px){
+ .present{padding:8px 8px 0}
+ .present .ctrl{position:static;padding:4px 2px calc(6px + env(safe-area-inset-bottom));border:0;background:none;backdrop-filter:none}
+ .hint{display:none}
+ .page .pic img{max-height:38cqh}.page .gal .pic img{height:24cqh}.page .hook .pic img{max-height:34cqh}
+ .page .gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .page .panel{padding:12px 14px;border-radius:12px}.page .cards,.page .cols2,.page .steps{gap:8px}.page .cards .ic{display:none}.page .pts{gap:8px}.page .panel h3{margin-bottom:4px}.page .ask{padding:12px 14px}.page .pg{margin-bottom:10px}.page .src{margin-top:12px}
+ .page .steps .panel{padding:12px 14px 12px 46px}.page .steps .panel::before{top:12px;left:14px;font-size:22px}
+ .present .ctrl input[type=range]{display:none}.present .ctrl .cnt{flex:1}
+}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
@@ -292,7 +339,7 @@ function sections(S){let cur='导入';return S.map(s=>{if(s.type==='section')cur
 
 /* ---------------- home ---------------- */
 function home(){
-  document.title='艺术与科技 · 线上学习';
+  document.title='艺术与科技 · 线上学习';document.body.classList.remove('mode-slides','lock');
   const seen=store.get('seen')||{};
   const holes=w=>Array.from({length:6},(_,r)=>((w*7+r*5+((w*r)%3))%3)!==0);
   const units=[...new Set(INDEX.map(w=>w.unit))];
@@ -350,40 +397,84 @@ async function lecture(n){
     <div class="seg" role="group" aria-label="显示方式"><button data-m="slides" aria-pressed="${state.mode==='slides'}">${ic('slides')}<span class="lbl">幻灯片</span></button><button data-m="read" aria-pressed="${state.mode==='read'}">${ic('read')}<span class="lbl">讲义</span></button></div>
     <a class="ib" href="${prev?'#w'+pad(prev.week):'#'}" aria-label="上一讲" aria-disabled="${!prev}">${ic('arrowL')}</a><a class="ib" href="${next?'#w'+pad(next.week):'#'}" aria-label="下一讲" aria-disabled="${!next}">${ic('arrowR')}</a>
   </div></nav>
-  <header class="lhead" style="--uc:${uhex}"><div class="wrap"><div>
+  <header class="lhead ronly" style="--uc:${uhex}"><div class="wrap"><div>
     <div class="lnum">${esc(d.unit)} · 第${n}讲</div><h1>${esc(d.title)}</h1><p class="q">${esc(hook.question||meta.q||'')}</p></div>
     ${meta.thumb?`<div class="hero"><img src="${esc(meta.thumb)}" alt=""></div>`:''}</div></header>
-  <div class="gbox"><details${innerWidth>900?' open':''}><summary>${ic('target')} 学习目标 · 重点难点 · 教材与阅读</summary><div class="goals">
+  <div class="gbox ronly"><details${innerWidth>900?' open':''}><summary>${ic('target')} 学习目标 · 重点难点 · 教材与阅读</summary><div class="goals">
     <div class="goal"><b>${ic('target')}本讲学完能做到</b><ul>${(d.study.objectives||[]).map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div>
     <div class="goal"><b>${ic('star')}重点与难点</b><div>重点：${esc((d.study.key||[]).join('；'))}</div><div>难点：${esc((d.study.difficult||[]).join('；'))}</div></div>
     <div class="goal"><b>${ic('book')}教材与阅读</b><ul>${(d.study.resources||[]).map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div></div></details></div>
   <div id="body"></div>
-  <div class="after">${prev?`<a class="nx" href="#w${pad(prev.week)}"><img src="${esc(prev.thumbS)}" alt=""><span><small>上一讲 · 第${prev.week}讲</small><b>${esc(prev.title)}</b></span></a>`:''}${next?`<a class="nx" href="#w${pad(next.week)}"><img src="${esc(next.thumbS)}" alt=""><span><small>下一讲 · 第${next.week}讲</small><b>${esc(next.title)}</b></span></a>`:''}</div>`;
+  <div class="after ronly">${prev?`<a class="nx" href="#w${pad(prev.week)}"><img src="${esc(prev.thumbS)}" alt=""><span><small>上一讲 · 第${prev.week}讲</small><b>${esc(prev.title)}</b></span></a>`:''}${next?`<a class="nx" href="#w${pad(next.week)}"><img src="${esc(next.thumbS)}" alt=""><span><small>下一讲 · 第${next.week}讲</small><b>${esc(next.title)}</b></span></a>`:''}</div>`;
   app.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.m;store.set('mode',state.mode);app.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderBody(d)}));
-  renderBody(d);window.scrollTo(0,0);
+  document.documentElement.style.setProperty('--barh',(app.querySelector('.bar')?.offsetHeight||57)+'px');
+  renderBody(d);if(state.mode==='read')window.scrollTo(0,0);
 }
 let deckObs=null;
+const pageCls=s=>'page'+(s.type==='section'?' secsl weave':'')+(s.type==='task'?' tasksl':'');
+function inner(s,i,n,sec){const f=R[s.type]||(x=>`<h2>${esc(x.title||'')}</h2>`);return `<div class="pg"><span>${i+1} / ${n}</span><i></i><span>${esc(sec||'')}</span></div>${f(s)}${s.src?`<div class="src">资料来源：${esc(s.src)}</div>`:''}`}
+function fit(page){
+  const f=page.querySelector('.fit');if(!f)return;
+  const W=page.clientWidth,H=page.clientHeight;if(!W||!H)return;
+  const kmax=W>=900?1.32:W>=600?1.15:1, kmin=W<600?.72:.55;
+  let k=kmax,h=0;f.style.minHeight='';page.classList.remove('scrolly');
+  for(let t=0;t<18;t++){f.style.width=(W/k)+'px';f.style.transform=`scale(${k})`;h=f.scrollHeight*k;if(h<=H+1||k<=kmin)break;k=Math.max(kmin,k*Math.min(.97,Math.sqrt(H/h)))}
+  const sec=page.classList.contains('secsl');
+  if(sec)f.style.minHeight=(H/k)+'px';
+  if(h>H+1){page.classList.add('scrolly');page.scrollTop=0}
+  else if(!sec){const off=Math.max(0,(H-h)*.35);f.style.transform=`translateY(${off}px) scale(${k})`}
+}
 function renderBody(d){
   const body=document.getElementById('body');const S=d.slides,sec=sections(S);
   if(deckObs){deckObs.disconnect();deckObs=null}
   if(state.mode==='read'){
+    document.body.classList.remove('mode-slides','lock');
     body.innerHTML=`<article class="read">${S.map((s,i)=>slideHTML(s,i,S.length,sec[i])+(s.notes?`<p class="say">${say(s.notes)}</p>`:'')).join('')}</article>`;
     return;
   }
-  body.innerHTML=`<div class="stage"><div class="deck" id="deck" tabindex="0" aria-label="幻灯片，可左右滑动">${S.map((s,i)=>slideHTML(s,i,S.length,sec[i])).join('')}</div>
-   <div class="talk" aria-live="polite"><h3>${ic('chat')} 老师讲解</h3><p id="tk"></p></div>
-   <div class="ctrl"><button class="ib" id="pv" aria-label="上一页">${ic('arrowL')}</button><input type="range" id="rg" min="1" max="${S.length}" value="${state.cur+1}" aria-label="跳到某一页"><span class="cnt" id="ct"></span><button class="ib" id="nx" aria-label="下一页">${ic('arrowR')}</button><button class="ib" id="tb" aria-label="本讲目录">${ic('list')}</button></div></div>`;
-  const deck=document.getElementById('deck'),rg=document.getElementById('rg'),ct=document.getElementById('ct'),tk=document.getElementById('tk');
-  const show=i=>{state.cur=i;ct.textContent=`${i+1} / ${S.length}`;rg.value=i+1;tk.innerHTML=S[i].notes?say(S[i].notes):'（本页无讲解）';const seen=store.get('seen')||{};seen[state.week]=i;store.set('seen',seen)};
-  const go=(i,smooth=true,fix=true)=>{i=Math.max(0,Math.min(S.length-1,i));const el=deck.children[i];deck.scrollTo({left:el.offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});show(i);if(fix){const t=deck.getBoundingClientRect().top;if(t<64||t>innerHeight*.5)window.scrollBy({top:t-72,behavior:smooth?'smooth':'auto'})}};
+  document.body.classList.add('mode-slides','lock');window.scrollTo(0,0);
+  const fsOK=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
+  body.innerHTML=`<div class="present" id="pres">
+   <div class="viewer" id="vw" tabindex="0" aria-label="幻灯片：点击左右两侧、左右滑动或按方向键翻页"><div class="pbar" id="pb"></div><section class="page" id="pgc"></section></div>
+   <aside class="side"><div class="talk" aria-live="polite"><h3>${ic('chat')} 老师讲解</h3><p id="tk"></p></div><div class="hint">按 ← → 键、点页面左右两侧或左右滑动翻页</div></aside>
+   <div class="ctrl"><button class="ib" id="pv" aria-label="上一页">${ic('arrowL')}</button><input type="range" id="rg" min="1" max="${S.length}" value="${state.cur+1}" aria-label="跳到某一页"><span class="cnt" id="ct"></span><button class="ib" id="nx" aria-label="下一页">${ic('arrowR')}</button><button class="ib only-n" id="nt" aria-label="老师讲解">${ic('chat')}</button><button class="ib" id="tb" aria-label="本讲目录">${ic('list')}</button>${fsOK?`<button class="ib" id="fs" aria-label="全屏">${ic('expand')}</button>`:''}</div>
+  </div>
+  <div class="sheet" id="sheet" role="dialog" aria-label="老师讲解"><button class="ib x" id="shx" aria-label="关闭">${ic('close')}</button><h3>${ic('chat')} 老师讲解</h3><p id="tk2"></p></div>`;
+  const vw=document.getElementById('vw'),pg=document.getElementById('pgc'),rg=document.getElementById('rg'),ct=document.getElementById('ct'),pb=document.getElementById('pb');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const render=(el,i)=>{el.className=pageCls(S[i]);el.innerHTML=`<div class="fit">${inner(S[i],i,S.length,sec[i])}</div>`;fit(el);el.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',()=>fit(el),{once:true})})};
+  const show=i=>{ct.textContent=`${i+1} / ${S.length}`;rg.value=i+1;pb.style.width=((i+1)/S.length*100)+'%';
+    const t=S[i].notes?say(S[i].notes):'（本页无讲解）';document.getElementById('tk').innerHTML=t;document.getElementById('tk2').innerHTML=t;
+    const seen=store.get('seen')||{};seen[state.week]=i;store.set('seen',seen)};
+  let busy=false;
+  const go=(i,anim=true)=>{
+    i=Math.max(0,Math.min(S.length-1,i));if(i===state.cur||busy)return;
+    const dir=i>state.cur?1:-1,old=state.cur;state.cur=i;show(i);
+    if(!anim||reduce||!pg.animate){render(pg,i);return}
+    busy=true;const fl=document.createElement('section');vw.appendChild(fl);
+    const done=()=>{fl.remove();busy=false};
+    if(dir>0){render(fl,old);fl.classList.add('flip');render(pg,i);
+      fl.animate([{transform:'rotateY(0deg)',opacity:1},{transform:'rotateY(-100deg)',opacity:.4}],{duration:460,easing:'cubic-bezier(.45,.05,.55,.95)'}).finished.then(done,done);
+    }else{render(fl,i);fl.classList.add('flip');
+      fl.animate([{transform:'rotateY(-100deg)',opacity:.4},{transform:'rotateY(0deg)',opacity:1}],{duration:460,easing:'cubic-bezier(.45,.05,.55,.95)'}).finished.then(()=>{render(pg,i);done()},done);
+    }
+  };
   state.go=go;
-  deckObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)show(+e.target.dataset.i)})},{root:deck,threshold:[.6]});
-  [...deck.children].forEach(c=>deckObs.observe(c));
   document.getElementById('pv').onclick=()=>go(state.cur-1);
   document.getElementById('nx').onclick=()=>go(state.cur+1);
   rg.oninput=()=>go(rg.value-1,false);
-  document.getElementById('tb').onclick=()=>openToc(S,go);
-  requestAnimationFrame(()=>go(state.cur,false,false));
+  document.getElementById('tb').onclick=()=>openToc(S,i=>go(i,false));
+  const sh=document.getElementById('sheet');
+  document.getElementById('nt').onclick=()=>sh.classList.toggle('open');
+  document.getElementById('shx').onclick=()=>sh.classList.remove('open');
+  const fsb=document.getElementById('fs');
+  if(fsb)fsb.onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.getElementById('pres').requestFullscreen().catch(()=>{})}catch(e){}};
+  vw.addEventListener('click',e=>{if(e.target.closest('button,a,input,summary,.opt,.pic,table'))return;const r=vw.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x>.6)go(state.cur+1);else if(x<.4)go(state.cur-1)});
+  let sx=null,sy=0;
+  vw.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+  vw.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)go(state.cur+(dx<0?1:-1))},{passive:true});
+  const ro=new ResizeObserver(()=>fit(pg));ro.observe(vw);deckObs=ro;
+  const cur=state.cur;state.cur=-1;requestAnimationFrame(()=>{state.cur=cur;show(cur);render(pg,cur)});
 }
 function openToc(S,go){
   const ov=document.getElementById('tocov'),t=document.getElementById('toc');
@@ -403,10 +494,11 @@ document.addEventListener('click',e=>{
   if(e.target.id==='tocov')e.target.classList.remove('open');
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'));return}
-  if(state.mode!=='slides'||!document.getElementById('deck')||document.querySelector('.ov.open')||e.target.matches('input,textarea'))return;
-  if(e.key==='ArrowRight'){e.preventDefault();state.go(state.cur+1)}
-  if(e.key==='ArrowLeft'){e.preventDefault();state.go(state.cur-1)}
+  if(e.key==='Escape'){document.querySelectorAll('.ov.open,.sheet.open').forEach(o=>o.classList.remove('open'));return}
+  if(state.mode!=='slides'||!document.getElementById('vw')||document.querySelector('.ov.open')||e.target.matches('input,textarea'))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();state.go(state.cur+1)}
+  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();state.go(state.cur-1)}
+  if(e.key==='Home'){e.preventDefault();state.go(0,false)}
 });
 function route(){
   const m=location.hash.match(/^#w(\d{2})$/);
