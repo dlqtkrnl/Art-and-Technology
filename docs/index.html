@@ -195,7 +195,10 @@ figcaption small{display:block;color:var(--mute);font-size:12px}
 .opt:hover{border-color:var(--ind)}
 .opt.right{border-color:var(--fill);background:var(--fill);color:#fff}.opt.right::after{content:"✓";margin-left:auto;padding-left:12px}
 .opt.wrong{border-style:dashed;color:var(--mute);text-decoration:line-through}
-.why{display:none;margin-top:10px;font-size:16px;line-height:1.75;color:var(--mute)}.why b{color:var(--ind)}
+.why{display:none;margin-top:10px;font-size:16px;line-height:1.75;color:var(--mute)}.why b{color:var(--ind)}.why b.no{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.tnote{font-size:13px;line-height:1.65;color:var(--mute);margin:-2px 0 10px}
+.lec .hit{font-size:13px;color:var(--ind);margin:6px 0 0}
+#hits{margin:10px 0 0;font-size:15px;color:var(--mute)}
 .item.ans .why{display:block}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ind);margin-bottom:14px}
 .tasksl{border:1px solid var(--line)}.sumsl,.page.sumsl{background:var(--deep);color:#fff;border-color:transparent}.sumsl h2{color:#fff}.sumsl .pg{color:rgba(255,255,255,.65)}.sumsl .pg i{background:rgba(255,255,255,.28)}.sumsl .panel,.sumsl .cols2 .panel:nth-child(2){border-top-color:rgba(255,255,255,.45)}.sumsl .panel h3,.sumsl .cols2 .panel:nth-child(2) h3{color:var(--pale);font-size:14px;font-weight:700;margin-bottom:8px}.sumsl .panel p{margin:0;font-size:clamp(17px,1.9vw,21px);line-height:1.7}.sumsl .pts li{border-color:rgba(255,255,255,.22)}.sumsl .src{color:var(--pale);border-color:rgba(255,255,255,.22)}
@@ -430,7 +433,7 @@ const answered=(S,i)=>{const r=getRec();return itemsOf(S[i]).every((q,j)=>r[keyO
 const postIdx=S=>S.findIndex(s=>s.type==='quiz'&&s.mode==='后测');
 const notesOpen=(S,i)=>{const s=S[i];if(!isQ(s))return true;if(deferred(s)){const p=postIdx(S);return answered(S,p<0?i:p)}return answered(S,i)};
 const notesHTML=(S,i)=>{const s=S[i];if(!notesOpen(S,i))return `<span class="holdmsg">${holdMsg(s)}</span>`;let h=s.notes?say(s.notes):'（本页无讲解）';if(s.type==='quiz'&&s.mode==='后测'){const p=S.findIndex(deferred);if(p>=0)h=review(S,p)+h}return h};
-const holdMsg=s=>deferred(s)?'这一页先凭直觉选。答案和老师的讲解，做完本讲的“课堂后测”再看。':'先作答。答完这一页，再看老师讲解。';
+const holdMsg=s=>deferred(s)?'这一页先凭直觉选。答案和讲解词，做完本讲的“课堂后测”再看。':'先作答。答完这一页，再看课堂讲解词。';
 const optText=(q,k)=>{const x=(q.options||[])[LET.indexOf(k)];return x===undefined?k:`${k}（${x}）`};
 function mark(it,k,defer){
   const ans=it.dataset.ans;
@@ -438,7 +441,7 @@ function mark(it,k,defer){
   const o=it.querySelector(`.opt[data-k="${k}"]`);
   if(defer){if(o)o.classList.add('picked');return}
   const ok=k===ans;if(o)o.classList.add(ok?'right':'wrong');it.querySelector(`.opt[data-k="${ans}"]`)?.classList.add('right');it.classList.add('ans');
-  const b=it.querySelector('.why b');if(b)b.textContent=ok?`答对了，答案 ${ans}`:`你选了 ${k}，答案是 ${ans}`;
+  const b=it.querySelector('.why b');if(b){b.textContent=ok?`答对了，答案 ${ans}`:`你选了 ${k}，答案是 ${ans}`;b.classList.toggle('no',!ok)}
 }
 function review(S,p){   // 后测答完后：回看课前小测
   const rec=getRec();
@@ -451,7 +454,7 @@ function status(root,i){   // 一页答完之后：成绩、回看、讲解解�
     const rec=getRec(),its=itemsOf(s);let html='';
     if(deferred(s)&&!notesOpen(S,i))html='<span>已记下你的选择（现在还可以改）。学完这一讲，到“课堂后测”那一页对答案。</span>';
     else{const ok=its.filter((q,j)=>rec[keyOf(i,j)]===q.answer).length;html=`<span>本页答对 <b>${ok} / ${its.length}</b></span>`;
-      if(s.mode==='后测'&&S.findIndex(deferred)>=0)html+='<span>课前小测的答案在“老师讲解”里。</span>'}
+      if(s.mode==='后测'&&S.findIndex(deferred)>=0)html+='<span>课前小测的答案在“课堂讲解词”里。</span>'}
     box.innerHTML=html+`<button type="button" class="redo" data-i="${i}">重做本页</button>`;box.hidden=false;
   }
   return true;
@@ -480,7 +483,7 @@ function home(){
     <div class="kick">Art and Technology　课程代码 0101210021</div>
     <h1>艺术与科技</h1>
     <div class="sub">从一根丝，到一行代码</div>
-    <p class="intro">从身上的一件衣服出发，看艺术与技术怎样一起改变我们穿的、看的和想的。16讲课件与老师讲解都在这里，可以一页页翻看，也可以连起来当讲义读。</p>
+    <p class="intro">从身上的一件衣服出发，看艺术与技术怎样一起改变我们穿的、看的和想的。16讲课件和老师上课的讲解词都在这里，可以一页页翻看，也可以连起来当讲义读。</p>
     <div class="meta"><span>服装与服饰设计专业</span><span>2学分　32学时</span></div>
     <div class="btns"><a class="btn solid" href="#w01">${ic('slides')} 从第1讲开始</a><a class="btn" href="#units">${ic('grid')} 浏览16讲</a></div></div>
     <div class="collage">
@@ -495,24 +498,47 @@ function home(){
     <div class="keyl"><span><span class="hole on" style="background:var(--ind)"></span>实心孔：这一讲涉及</span><span><span class="hole"></span>空心孔：不涉及</span><span>目标1—3是课程大纲里的三个课程目标；作业在第3、7、10、14讲布置，第5、9、12、16讲课前交。</span></div>
     </div></div>
   <section class="wrap" id="units">
-    <div class="sec-h"><h2>16讲一览</h2><input class="search" id="q" type="search" placeholder="搜索：提花、AI、夏布、版权……" aria-label="搜索讲题"></div>
-    ${units.map(u=>`<div class="unit" data-unit><h3><span class="sw" style="background:${uinfo(u)[0]}"></span>${esc(u)}<small>${INDEX.filter(w=>w.unit===u).length}讲</small></h3><div class="grid">${INDEX.filter(w=>w.unit===u).map(w=>`<a class="lec" href="#w${pad(w.week)}" data-k="${esc(w.title+w.content+w.q)}"><div class="ph"><img loading="lazy" src="${esc(w.thumbS)}" alt=""><span class="no">第${w.week}讲</span></div><h4>${tt(w.title)}</h4><p class="q">${esc(w.q)}</p>${seen[w.week]!=null||postOf(w)?`<p class="done">${seen[w.week]!=null?`上次看到第${seen[w.week]+1}页 / 共${w.n}页`:''}${postOf(w)}</p>`:''}</a>`).join('')}</div></div>`).join('')}
+    <div class="sec-h"><h2>16讲一览</h2><input class="search" id="q" type="search" placeholder="搜索：提花、AI、夏布、版权……" aria-label="搜索16讲的课件和讲解词"></div>
+    <p id="hits" hidden aria-live="polite"></p>
+    ${units.map(u=>`<div class="unit" data-unit><h3><span class="sw" style="background:${uinfo(u)[0]}"></span>${esc(u)}<small>${INDEX.filter(w=>w.unit===u).length}讲</small></h3><div class="grid">${INDEX.filter(w=>w.unit===u).map(w=>`<a class="lec" href="#w${pad(w.week)}" data-w="${w.week}" data-k="${esc(w.title+w.content+w.q)}"><div class="ph"><img loading="lazy" src="${esc(w.thumbS)}" alt=""><span class="no">第${w.week}讲</span></div><h4>${tt(w.title)}</h4><p class="q">${esc(w.q)}</p>${seen[w.week]!=null||postOf(w)?`<p class="done">${seen[w.week]!=null?`上次看到第${seen[w.week]+1}页 / 共${w.n}页`:''}${postOf(w)}</p>`:''}</a>`).join('')}</div></div>`).join('')}
     <p id="none" class="q" hidden style="margin-top:24px">没有找到相关讲次，换个关键词试试。</p>
     <div class="sec-h"><h2>怎样用这份资料</h2></div>
     <div class="tips">
-      <div class="tip">${ic('slides')}<h3>幻灯片</h3><p>左右滑动或按方向键翻页，下方同步显示老师讲解。点图片可以放大看细节。</p></div>
+      <div class="tip">${ic('slides')}<h3>幻灯片</h3><p>左右滑动或按方向键翻页，下方同步显示课堂讲解词。点图片可以放大看细节。</p></div>
       <div class="tip">${ic('read')}<h3>讲义</h3><p>每页课件和讲解连成一篇文章，适合课前预习、课后复习和写期末论文前回顾。</p></div>
-      <div class="tip">${ic('question')}<h3>先测后学</h3><p>课前小测先凭直觉选，学完做后测时再对答案；即时检测和后测点选项就出解析。答完一页，才显示这一页的老师讲解。</p></div>
+      <div class="tip">${ic('question')}<h3>先测后学</h3><p>课前小测先凭直觉选，学完做后测时再对答案；即时检测和后测点选项就出解析。答完一页，才显示这一页的讲解词。</p></div>
       <div class="tip">${ic('file')}<h3>我的记录</h3><p>看到第几页、每道题选了什么，只记在你这台设备的浏览器里，老师看不到；课堂成绩以课上和作业为准。<br><button type="button" class="clr" id="clr">清除本机上的记录</button></p></div>
+      <div class="tip">${ic('file')}<h3>我的一件衣服档案</h3><p>第1—8讲课内“动手做”的记录册，一讲一页，第9周课前交；纸质版课上发。<br><a class="clr" href="files/dangan.docx" download="艺术与科技_我的一件衣服档案（学生用）.docx">下载电子版（Word）</a></p></div>
     </div>
     <footer>《艺术与科技》课程线上学习资料，江西服装学院服装设计学院。内容与课堂课件一致，仅供本课程教学使用。图片来自公有领域、知识共享许可或博物馆开放获取资源，作者与许可标注在每张图下方。</footer>
   </section>`;
   document.getElementById('clr').onclick=()=>{store.del('rec');store.del('seen');home()};
   const q=document.getElementById('q');
-  q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let n=0;
-    document.querySelectorAll('.lec').forEach(a=>{const ok=!v||a.dataset.k.toLowerCase().includes(v);a.hidden=!ok;if(ok)n++});
-    document.querySelectorAll('[data-unit]').forEach(u=>u.hidden=![...u.querySelectorAll('.lec')].some(a=>!a.hidden));
-    document.getElementById('none').hidden=n>0;});
+  // 搜索：第一次输入时把16讲的数据取回来，逐页查课件上的字和讲解词
+  const SKIP=['notes','src','credit','img','thumb','bg','pg','type','icon','mode','answer','ar'];
+  const visText=s=>(JSON.stringify(s,(k,v)=>SKIP.includes(k)?undefined:v)||'').toLowerCase();
+  let ALL=null,qt=0;
+  const loadAll=async()=>ALL||(ALL=await Promise.all(INDEX.map(async w=>{const n=+w.week;try{return cache[n]||(cache[n]=await (await fetch(`data/w${pad(n)}.json`)).json())}catch(e){return null}})));
+  const units_=()=>document.querySelectorAll('[data-unit]').forEach(u=>u.hidden=![...u.querySelectorAll('.lec')].some(a=>!a.hidden));
+  async function run(){
+    const raw=q.value.trim(),v=raw.toLowerCase(),hits=document.getElementById('hits'),cards=[...document.querySelectorAll('.lec')];
+    cards.forEach(a=>{a.querySelector('.hit')?.remove();a.onclick=null});
+    if(!v){cards.forEach(a=>a.hidden=false);units_();document.getElementById('none').hidden=true;hits.hidden=true;return}
+    const all=await loadAll();if(q.value.trim().toLowerCase()!==v)return;
+    let nl=0,np=0;
+    cards.forEach(a=>{
+      const n=+a.dataset.w,d=all[n-1];let first=-1,pv=0,pn=0;
+      if(d)d.slides.forEach((s,i)=>{if(visText(s).includes(v)){pv++;if(first<0)first=i}else if((s.notes||'').toLowerCase().includes(v))pn++});
+      const ok=pv>0||pn>0||a.dataset.k.toLowerCase().includes(v);a.hidden=!ok;if(!ok)return;nl++;np+=pv;
+      const h=document.createElement('p');h.className='hit';
+      h.textContent=pv?`课件里有 ${pv} 页提到，点开直接到第 ${first+1} 页`:pn?`课件页面上没有，讲解词里有 ${pn} 页提到`:'讲题或内容提要里提到';
+      a.appendChild(h);
+      if(pv)a.onclick=()=>{const seen=store.get('seen')||{};seen[n]=first;store.set('seen',seen)};
+    });
+    units_();document.getElementById('none').hidden=nl>0;
+    hits.hidden=!nl;hits.textContent=`“${raw}”：${nl} 讲提到，课件页面共 ${np} 页。`;
+  }
+  q.addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(run,200)});
 }
 
 /* ---------------- lecture ---------------- */
@@ -576,10 +602,10 @@ function renderBody(d){
   const fsOK=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
   body.innerHTML=`<div class="present" id="pres">
    <div class="viewer" id="vw" tabindex="0" aria-label="幻灯片：点击左右两侧、左右滑动或按方向键翻页"><div class="pbar" id="pb"></div><section class="page" id="pgc"></section></div>
-   <aside class="side"><div class="talk" aria-live="polite"><h3>${ic('chat')} 老师讲解</h3><p id="tk"></p></div><div class="hint">按 ← → 键、点页面左右两侧或左右滑动翻页</div></aside>
-   <div class="ctrl"><button class="ib" id="pv" aria-label="上一页">${ic('arrowL')}</button><input type="range" id="rg" min="1" max="${S.length}" value="${state.cur+1}" aria-label="跳到某一页"><span class="cnt" id="ct"></span><button class="ib" id="nx" aria-label="下一页">${ic('arrowR')}</button><button class="ib only-n" id="nt" aria-label="老师讲解">${ic('chat')}</button><button class="ib" id="tb" aria-label="本讲目录">${ic('list')}</button>${fsOK?`<button class="ib" id="fs" aria-label="全屏">${ic('expand')}</button>`:''}</div>
+   <aside class="side"><div class="talk" aria-live="polite"><h3>${ic('chat')} 课堂讲解词</h3><div class="tnote">这是老师上课时的讲法：“举手”“在学习通作答”说的是课堂上的安排。自学时先自己想，再往下读。</div><p id="tk"></p></div><div class="hint">按 ← → 键、点页面左右两侧或左右滑动翻页</div></aside>
+   <div class="ctrl"><button class="ib" id="pv" aria-label="上一页">${ic('arrowL')}</button><input type="range" id="rg" min="1" max="${S.length}" value="${state.cur+1}" aria-label="跳到某一页"><span class="cnt" id="ct"></span><button class="ib" id="nx" aria-label="下一页">${ic('arrowR')}</button><button class="ib only-n" id="nt" aria-label="课堂讲解词">${ic('chat')}</button><button class="ib" id="tb" aria-label="本讲目录">${ic('list')}</button>${fsOK?`<button class="ib" id="fs" aria-label="全屏">${ic('expand')}</button>`:''}</div>
   </div>
-  <div class="sheet" id="sheet" role="dialog" aria-label="老师讲解"><button class="ib x" id="shx" aria-label="关闭">${ic('close')}</button><h3>${ic('chat')} 老师讲解</h3><p id="tk2"></p></div>`;
+  <div class="sheet" id="sheet" role="dialog" aria-label="课堂讲解词"><button class="ib x" id="shx" aria-label="关闭">${ic('close')}</button><h3>${ic('chat')} 课堂讲解词</h3><div class="tnote">这是老师上课时的讲法：“举手”“在学习通作答”说的是课堂上的安排。自学时先自己想，再往下读。</div><p id="tk2"></p></div>`;
   const vw=document.getElementById('vw'),pg=document.getElementById('pgc'),rg=document.getElementById('rg'),ct=document.getElementById('ct'),pb=document.getElementById('pb');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const render=(el,i)=>{el.className=pageCls(S[i]);el.style.setProperty('--bgi',S[i].bg?`url("${S[i].bg}")`:'none');
