@@ -296,8 +296,8 @@ body.mode-slides .ronly{display:none}
 .side .talk p{font-size:16.5px;line-height:1.95}
 .present .ctrl{grid-column:1;grid-row:2;margin:0;position:static;padding:0;background:none;border:0}
 .hint{font-size:12.5px;color:var(--mute);text-align:center}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:62dvh;overflow:auto;background:var(--paper);border-top:1px solid var(--line);border-radius:10px 10px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.18);padding:16px 20px calc(80px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s ease}
-.sheet.open{transform:none}
+.sheet{position:fixed;left:0;right:0;bottom:var(--ctrlh,0px);z-index:25;max-height:46dvh;overflow:auto;background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.18);padding:16px 20px 18px;transform:translateY(105%);transition:transform .28s ease}
+.sheet{visibility:hidden}.sheet.open{transform:none;visibility:visible}
 .sheet h3{font:700 15px var(--sans);color:var(--red);display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .sheet .x{position:absolute;right:10px;top:8px}
 .sheet p{font-size:16.5px;line-height:1.95;margin:0}
@@ -332,6 +332,33 @@ body.mode-slides .ronly{display:none}
  .present .ctrl input[type=range]{display:none}.present .ctrl .cnt{flex:1}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* —— 小测记录、讲解解锁、课程地图图例、换讲按钮 —— */
+button.exp{cursor:pointer;border:0;font:inherit;line-height:inherit;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+button.exp:focus-visible,.score button:focus-visible{outline:2px solid var(--ind);outline-offset:2px}
+.holdmsg{color:var(--mute);font-size:15.5px;line-height:1.8;margin:0 0 8px}
+.hold .say{display:none}.hold.open .say{display:block}.hold.open .holdmsg{display:none}
+.opt.picked{border-color:var(--ind);box-shadow:inset 0 0 0 1px var(--ind);font-weight:600}
+.score{margin-top:4px;padding:12px 16px;background:var(--soft);font-size:16px;line-height:1.75;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.score b{color:var(--ind)}
+.score .redo{border:1px solid var(--line);background:var(--paper);min-height:36px;padding:0 12px;border-radius:4px;font-size:14px;color:var(--mute);margin-left:auto}
+.rev{display:block;border:1px solid var(--line);background:var(--soft);padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.75}
+.rev>b{color:var(--ind);display:block;margin-bottom:2px}
+.rev p,.talk .rev p,.sheet .rev p{margin:8px 0 0;color:var(--mute);font-size:15px;line-height:1.75}.rev p span{color:var(--ink);display:block;font-weight:600}.rev em{font-style:normal;color:var(--ind);margin-right:.5em}
+.talk p,.sheet p#tk2{overflow-wrap:anywhere}
+.pg .dk{white-space:nowrap}
+.ext{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:15px;color:var(--ind);text-underline-offset:3px}
+.nb{white-space:nowrap}
+.lhead h1,.lec h4,:is(.sl,.page) h2,.big,.covh{text-wrap:balance;line-break:strict}
+.lecnav{padding:0 8px;font-size:13.5px;color:var(--mute);white-space:nowrap}
+.lecnav .svg{font-size:17px}
+.pwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;--hs:11px;--hg:5px;--hp:6px}
+.rowl{display:grid;grid-template-rows:repeat(6,var(--hs));gap:var(--hg);padding-top:var(--hp);font-size:11.5px;line-height:var(--hs);color:var(--mute);text-align:right;white-space:nowrap;align-self:start}
+.rowl b{font-weight:600;color:var(--ink)}.rowl small{font-size:inherit;margin-left:.6em}
+.keyl{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:var(--mute);margin-top:12px;align-items:center}
+.keyl .hole{display:inline-block;vertical-align:-1px;margin-right:5px}
+.clr{border:0;background:none;color:var(--mute);font-size:13.5px;text-decoration:underline;text-underline-offset:3px;padding:8px 0;min-height:44px}
+@media(max-width:900px){.rowl small{display:none}}
+@media(max-width:640px){.pwrap{--hs:8px;--hg:4px;--hp:4px;gap:0 6px}.rowl{font-size:9.5px}.lecnav .lbl2{display:none}.lecnav{padding:0}.score .redo{margin-left:0}}
 </style>
 </head>
 <body>
@@ -348,7 +375,10 @@ const ic=n=>`<span class="svg" aria-hidden="true">${ICONS[n]||ICONS.sparkles||''
 const uinfo=u=>UNIT[(u||'').slice(0,3)]||['var(--ind)','#1b3794',''];
 const pad=n=>String(n).padStart(2,'0');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const say=t=>esc(t).replace(/（预期(?:回答)?[：:]([^）]*)）/g,'<span class="exp">（参考回答：$1）</span>');
+const expBtn=a=>`<button type="button" class="exp" data-a="${a}">参考回答（先自己想，再点开）</button>`;
+const say=t=>esc(t).replace(/（预期(?:回答)?[：:]([^）]*)）/g,(m,a)=>expBtn(a)).replace(/预期(?:回答)?[：:]([^。！？]*[。！？]?)/g,(m,a)=>expBtn(a));
+const nbq=h=>h.replace(/[“《‘][^“”《》‘’]{1,10}[”》’]/g,m=>`<span class="nb">${m}</span>`);   // 引号、书名号里的短词不拆行
+const tt=t=>nbq(esc(t));
 const LET='ABCDEFGH';
 const list=(a,cls='pts')=>`<ul class="${cls}">${(a||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`;
 
@@ -356,23 +386,23 @@ function pic(src,cap,credit,ar){
   if(!src)return'';
   return `<figure><button class="pic" style="--ar:${+ar||1.4}" data-src="${esc(src)}" data-cap="${esc((cap||'')+(credit?'　图片：'+credit:''))}" aria-label="放大图片 ${esc(cap)}"><img loading="lazy" decoding="async" src="${esc(src)}" alt="${esc(cap)}"></button>${cap||credit?`<figcaption>${esc(cap)}${credit?`<small>图片：${esc(credit)}</small>`:''}</figcaption>`:''}</figure>`;
 }
-const quizItem=it=>`<div class="item" data-ans="${esc(it.answer)}"><div class="qq">${esc(it.q)}</div><div class="opts">${(it.options||[]).map((o,i)=>`<button class="opt" data-k="${LET[i]}"><b>${LET[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><div class="why"><b>答案 ${esc(it.answer)}</b>　${esc(it.why)}</div></div>`;
+const quizItem=it=>`<div class="item" data-ans="${esc(it.answer)}"><div class="qq">${tt(it.q)}</div><div class="opts">${(it.options||[]).map((o,i)=>`<button class="opt" data-k="${LET[i]}"><b>${LET[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><div class="why"><b>答案 ${esc(it.answer)}</b>　${esc(it.why)}</div></div>`;
 const R={
- hook:s=>`<div class="hook"><div><span class="tag">本讲问题</span><div class="big">${esc(s.question)}</div>${s.sub?`<p class="lead">${esc(s.sub)}</p>`:''}</div>${pic(s.img,'',s.credit,s.ar)}</div>`,
- objectives:s=>`<h2>学完本讲，你能……</h2><div class="cards" data-n="${['know','can','value'].filter(k=>s[k]&&s[k].length).length}">${[['know','知识','book'],['can','能力','pen'],['value','素养','heart']].filter(x=>s[x[0]]&&s[x[0]].length).map(([k,l,i])=>`<div class="panel"><div class="ic">${ic(i)}</div><h3>${l}</h3>${list(s[k].map(p=>p.replace(/^学完本讲，你能/,'')),'pts dots')}</div>`).join('')}</div>${s.key?`<div class="ask" style="margin-top:18px"><b>重点</b>${esc(s.key)}<b style="margin-top:8px">难点</b>${esc(s.difficult)}</div>`:''}`,
- quiz:s=>`<span class="tag">${esc(s.mode||'小测')}</span><h2>${s.mode==='后测'?'学完了，再答一次':'先凭直觉答一答'}</h2>${(s.items||[]).map(quizItem).join('')}`,
+ hook:s=>`<div class="hook"><div><span class="tag">本讲问题</span><div class="big">${tt(s.question)}</div>${s.sub?`<p class="lead">${esc(s.sub)}</p>`:''}</div>${pic(s.img,'',s.credit,s.ar)}</div>`,
+ objectives:s=>`<h2>学完本讲，你能……</h2><div class="cards" data-n="${['know','can','value'].filter(k=>s[k]&&s[k].length).length}">${[['know','知识','book'],['can','能力','pen'],['value','素养','heart']].filter(x=>s[x[0]]&&s[x[0]].length).map(([k,l,i])=>`<div class="panel"><div class="ic">${ic(i)}</div><h3>${l}</h3>${list(s[k].map(p=>p.replace(/^学完本讲[，,]?\s*/,'').replace(/^你能够?/,'').replace(/^能够?/,'')),'pts dots')}</div>`).join('')}</div>${s.key?`<div class="ask" style="margin-top:18px"><b>重点</b>${esc(s.key)}<b style="margin-top:8px">难点</b>${esc(s.difficult)}</div>`:''}`,
+ quiz:s=>`<span class="tag">${esc(s.mode||'小测')}</span><h2>${s.mode==='后测'?'学完了，再答一次':'先凭直觉答一答'}</h2>${(s.items||[]).map(quizItem).join('')}<div class="score" hidden></div>`,
  check:s=>`<span class="tag">即时检测</span><div class="chk">${quizItem(s)}</div>`,
  section:s=>`<div class="secno">${pad(s.no||1)}</div><h2>${esc(String(s.title).replace(/^[一二三四五六七八九十]+[、．.]\s*/,''))}</h2>${s.question?`<p class="secq"><b>想一想</b>${esc(s.question)}</p>`:''}`,
- bullets:s=>`<h2>${esc(s.title)}</h2>${list(s.points)}${s.keyword?`<div class="kw"><small>关键词</small>${esc(s.keyword)}</div>`:''}`,
- two_col:s=>`<h2>${esc(s.title)}</h2><div class="cols2">${[s.left,s.right].map(c=>c?`<div class="panel"><h3>${esc(c.head)}</h3>${list(c.points,'pts dots')}</div>`:'').join('')}</div>`,
- cards:s=>`<h2>${esc(s.title)}</h2><div class="cards" data-n="${(s.cards||[]).length}">${(s.cards||[]).map(c=>`<div class="panel">${c.icon?`<div class="ic">${ic(c.icon)}</div>`:''}<h3>${esc(c.head)}</h3><p>${esc(c.text)}</p></div>`).join('')}</div>`,
- timeline:s=>`<h2>${esc(s.title)}</h2><ol class="tl">${(s.events||[]).map(e=>`<li><b>${esc(e.year)}</b><span>${esc(e.text)}</span></li>`).join('')}</ol>`,
- process:s=>`<h2>${esc(s.title)}</h2><div class="steps" data-n="${(s.steps||[]).length}">${(s.steps||[]).map(e=>`<div class="panel"><h3>${esc(e.head)}</h3><p>${esc(e.text)}</p></div>`).join('')}</div>`,
- table:s=>`<h2>${esc(s.title)}</h2><div class="tbl"><table><thead><tr>${(s.header||[]).map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${(s.rows||[]).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+ bullets:s=>`<h2>${tt(s.title)}</h2>${list(s.points)}${s.keyword?`<div class="kw"><small>关键词</small>${esc(s.keyword)}</div>`:''}`,
+ two_col:s=>`<h2>${tt(s.title)}</h2><div class="cols2">${[s.left,s.right].map(c=>c?`<div class="panel"><h3>${esc(c.head)}</h3>${list(c.points,'pts dots')}</div>`:'').join('')}</div>`,
+ cards:s=>`<h2>${tt(s.title)}</h2><div class="cards" data-n="${(s.cards||[]).length}">${(s.cards||[]).map(c=>`<div class="panel">${c.icon?`<div class="ic">${ic(c.icon)}</div>`:''}<h3>${esc(c.head)}</h3><p>${esc(c.text)}</p></div>`).join('')}</div>`,
+ timeline:s=>`<h2>${tt(s.title)}</h2><ol class="tl">${(s.events||[]).map(e=>`<li><b>${esc(e.year)}</b><span>${esc(e.text)}</span></li>`).join('')}</ol>`,
+ process:s=>`<h2>${tt(s.title)}</h2><div class="steps" data-n="${(s.steps||[]).length}">${(s.steps||[]).map(e=>`<div class="panel"><h3>${esc(e.head)}</h3><p>${esc(e.text)}</p></div>`).join('')}</div>`,
+ table:s=>`<h2>${tt(s.title)}</h2><div class="tbl"><table><thead><tr>${(s.header||[]).map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${(s.rows||[]).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
  quote:s=>`<blockquote>${esc(s.text)}</blockquote><p class="qsrc">—— ${esc(s.source)}</p>`,
- case:s=>`<span class="tag">案例</span><h2>${esc(s.name||s.title)}</h2><div class="case"><div>${s.year?`<div class="yr">${esc(s.year)}</div>`:''}${list(s.facts)}</div>${s.question?`<div class="ask"><b>想一想</b>${esc(s.question)}</div>`:''}</div>`,
- image:s=>`<h2>${esc(s.title)}</h2><div class="imgsl">${pic(s.img,s.caption,s.credit,s.ar)}${list(s.points)}</div>`,
- gallery:s=>`<h2>${esc(s.title)}</h2><div class="gal">${(s.items||[]).map(it=>pic(it.img,it.caption,it.credit,it.ar)).join('')}</div>${s.note?`<p class="note"><b>${/？$/.test(s.note)?'想一想':'看点'}</b><span>${esc(s.note)}</span></p>`:''}`,
+ case:s=>`<span class="tag">案例</span><h2>${tt(s.name||s.title)}</h2><div class="case"><div>${s.year?`<div class="yr">${esc(s.year)}</div>`:''}${list(s.facts)}${s.qr?`<a class="ext" href="${esc(s.qr)}" target="_blank" rel="noopener">${ic('image')}${esc(s.qrLabel?s.qrLabel.replace(/^扫码/,''):'看原图')}（${esc(String(s.qr).replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}）</a>`:''}</div>${s.question?`<div class="ask"><b>想一想</b>${esc(s.question)}</div>`:''}</div>`,
+ image:s=>`<h2>${tt(s.title)}</h2><div class="imgsl">${pic(s.img,s.caption,s.credit,s.ar)}${list(s.points)}</div>`,
+ gallery:s=>`<h2>${tt(s.title)}</h2><div class="gal">${(s.items||[]).map(it=>pic(it.img,it.caption,it.credit,it.ar)).join('')}</div>${s.note?`<p class="note"><b>${/？$/.test(s.note)?'想一想':'看点'}</b><span>${esc(s.note)}</span></p>`:''}`,
  task:s=>`<span class="tag">课堂任务</span><h2>${esc((s.title||'').replace(/^课堂任务[：:]/,''))}</h2><div class="meta2"><span>${ic('target')}${esc(s.goal)}</span>${s.group?`<span>${ic('users')}${esc(s.group)}</span>`:''}${s.minutes?`<span>${ic('clock')}约${esc(s.minutes)}分钟</span>`:''}</div><div class="task"><ol>${(s.steps||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ol></div>${s.output?`<div class="ask" style="margin-top:18px"><b>成果</b>${esc(s.output)}</div>`:''}`,
  map:s=>`<h2>本讲小结</h2><div class="mind"><div class="c">${esc(s.center)}</div><div class="bs" data-n="${(s.branches||[]).length}">${(s.branches||[]).map(b=>`<div class="panel"><h3>${esc(b.head)}</h3><ul>${(b.items||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div></div>`,
  summary:s=>{const last=/^课程结束/.test(s.next||''),nx=String(s.next||'').replace(/^(下一讲|课程结束)[：:]\s*/,'');return `<h2>${last?'课后任务与结语':'课后任务与下一讲'}</h2><div class="cols2"><div class="panel"><h3>课后任务</h3><p>${esc(s.homework)}</p></div><div class="panel"><h3>${last?'结语':'下一讲'}</h3><p>${esc(nx)}</p></div></div>${(s.resources||[]).length?`<div class="panel" style="margin-top:22px"><h3>延伸资源</h3>${list(s.resources,'pts dots')}</div>`:''}`}
@@ -380,28 +410,78 @@ const R={
 const UNITS4=[[1,6,'艺术的基本原理'],[7,9,'艺术与技术的历史'],[10,13,'当代科技艺术与服饰'],[14,16,'责任与未来']];
 const coverHTML=s=>{const m=String(s.title).match(/^(.*?)([：？])(.+)$/),main=m?m[1]+(m[2]==='？'?'？':''):String(s.title),sub=m?m[3]:'',tl=[...main].reduce((a,c)=>a+(c.charCodeAt(0)>0x2e80||/[“”‘’]/.test(c)?1:.6),0);
   const dots=UNITS4.map(u=>`<span>${Array.from({length:u[1]-u[0]+1},(_,k)=>{const i=u[0]+k;return `<i class="${i<s.week?'d':i===s.week?'c':''}"></i>`}).join('')}</span>`).join('');
-  return `<div class="covt"><div class="covk">艺术与科技<span>第 ${s.week} 讲</span></div><div class="covn"><b>${pad(s.week)}</b></div><h2 class="covh" style="--tl:${Math.max(tl,6).toFixed(1)}">${esc(main)}</h2>${sub?`<p class="covs">${esc(sub)}</p>`:''}<div class="covd" role="img" aria-label="16讲中的第${s.week}讲">${dots}</div><div class="covf">${esc(s.unit||'')}</div></div><div class="covp"><img class="pt" src="${esc(s.img)}" alt=""><img class="ls" loading="lazy" src="${esc(s.imgL)}" alt="">${s.credit?`<small>图片：${esc(s.credit)}</small>`:''}</div>`};
+  return `<div class="covt"><div class="covk">艺术与科技<span>第 ${s.week} 讲</span></div><div class="covn"><b>${pad(s.week)}</b></div><h2 class="covh" style="--tl:${Math.max(tl,6).toFixed(1)}">${tt(main)}</h2>${sub?`<p class="covs">${esc(sub)}</p>`:''}<div class="covd" role="img" aria-label="16讲中的第${s.week}讲">${dots}</div><div class="covf">${esc(s.unit||'')}</div></div><div class="covp"><img class="pt" src="${esc(s.img)}" alt=""><img class="ls" loading="lazy" src="${esc(s.imgL)}" alt="">${s.credit?`<small>图片：${esc(s.credit)}</small>`:''}</div>`};
 const sTitle=s=>s.type==='cover'?'封面':s.title||s.question||s.name||({objectives:'学习目标',quiz:s.mode||'小测',check:'即时检测',quote:'名言',map:'本讲小结',summary:/^课程结束/.test(s.next||'')?'课后任务与结语':'课后任务与下一讲'})[s.type]||'';
 function slideHTML(s,i,n,sec){
   const f=R[s.type]||(x=>`<h2>${esc(x.title||'')}</h2>`);
   if(s.type==='cover')return'';
   const cls='sl'+(s.type==='section'?' secsl weave'+(s.bg?' hasbg'+(s.bgInv?' inv':''):''):'')+(s.type==='task'?' tasksl':'')+(s.type==='summary'?' sumsl':'');
-  return `<section class="${cls}"${s.bg?` style="--bgi:url('${esc(s.bg)}')"`:''} data-i="${i}" aria-label="第${i+1}页"><div class="pg"><span>${i+1} / ${n}</span><i></i><span>${esc(sec||'')}</span></div>${f(s)}${s.src?`<div class="src">资料来源：${esc(s.src)}</div>`:''}</section>`;
+  return `<section class="${cls}"${s.bg?` style="--bgi:url('${esc(s.bg)}')"`:''} data-i="${i}" aria-label="第${i+1}页"><div class="pg"><span>${i+1} / ${n}</span><i></i><span>${esc(sec||'')}</span>${s.pg?`<span class="dk">课件第${s.pg}页</span>`:''}</div>${f(s)}${s.src?`<div class="src">资料来源：${esc(s.src)}</div>`:''}</section>`;
 }
 function sections(S){let cur='导入';return S.map(s=>{if(s.type==='section')cur=s.title;else if(s.type==='map'||s.type==='summary')cur='小结';return cur})}
+
+/* ---------------- 小测：作答记在本机；课前小测只记选择，后测答完再揭晓；答完本页才显示讲解 ---------------- */
+const getRec=()=>store.get('rec')||{};
+const keyOf=(i,j)=>`${state.week}:${i}:${j}`;
+const isQ=s=>!!s&&(s.type==='quiz'||s.type==='check');
+const deferred=s=>!!s&&s.type==='quiz'&&(s.mode||'前测')==='前测'&&s.reveal!=='now';
+const itemsOf=s=>s.type==='check'?[s]:(s.items||[]);
+const answered=(S,i)=>{const r=getRec();return itemsOf(S[i]).every((q,j)=>r[keyOf(i,j)])};
+const postIdx=S=>S.findIndex(s=>s.type==='quiz'&&s.mode==='后测');
+const notesOpen=(S,i)=>{const s=S[i];if(!isQ(s))return true;if(deferred(s)){const p=postIdx(S);return answered(S,p<0?i:p)}return answered(S,i)};
+const notesHTML=(S,i)=>{const s=S[i];if(!notesOpen(S,i))return `<span class="holdmsg">${holdMsg(s)}</span>`;let h=s.notes?say(s.notes):'（本页无讲解）';if(s.type==='quiz'&&s.mode==='后测'){const p=S.findIndex(deferred);if(p>=0)h=review(S,p)+h}return h};
+const holdMsg=s=>deferred(s)?'这一页先凭直觉选。答案和老师的讲解，做完本讲的“课堂后测”再看。':'先作答。答完这一页，再看老师讲解。';
+const optText=(q,k)=>{const x=(q.options||[])[LET.indexOf(k)];return x===undefined?k:`${k}（${x}）`};
+function mark(it,k,defer){
+  const ans=it.dataset.ans;
+  it.querySelectorAll('.opt').forEach(b=>b.classList.remove('right','wrong','picked'));
+  const o=it.querySelector(`.opt[data-k="${k}"]`);
+  if(defer){if(o)o.classList.add('picked');return}
+  const ok=k===ans;if(o)o.classList.add(ok?'right':'wrong');it.querySelector(`.opt[data-k="${ans}"]`)?.classList.add('right');it.classList.add('ans');
+  const b=it.querySelector('.why b');if(b)b.textContent=ok?`答对了，答案 ${ans}`:`你选了 ${k}，答案是 ${ans}`;
+}
+function review(S,p){   // 后测答完后：回看课前小测
+  const rec=getRec();
+  return `<div class="rev"><b>回看课前小测</b>${itemsOf(S[p]).map((q,j)=>{const k=rec[`${state.week}:${p}:${j}`];return `<p><span>${esc(q.q)}</span><em>${k?(k===q.answer?'你当时选对了':'你当时选了 '+esc(optText(q,k))):'你当时没有作答'}；答案是 ${esc(optText(q,q.answer))}。</em>${esc(q.why)}</p>`}).join('')}</div>`;
+}
+function status(root,i){   // 一页答完之后：成绩、回看、讲解解锁
+  const S=state.S,s=S[i],box=root.querySelector('.score');
+  if(!answered(S,i)){if(box)box.hidden=true;return false}
+  if(box){
+    const rec=getRec(),its=itemsOf(s);let html='';
+    if(deferred(s)&&!notesOpen(S,i))html='<span>已记下你的选择（现在还可以改）。学完这一讲，到“课堂后测”那一页对答案。</span>';
+    else{const ok=its.filter((q,j)=>rec[keyOf(i,j)]===q.answer).length;html=`<span>本页答对 <b>${ok} / ${its.length}</b></span>`;
+      if(s.mode==='后测'&&S.findIndex(deferred)>=0)html+='<span>课前小测的答案在“老师讲解”里。</span>'}
+    box.innerHTML=html+`<button type="button" class="redo" data-i="${i}">重做本页</button>`;box.hidden=false;
+  }
+  return true;
+}
+function arm(root,i){   // 给一页里的题目接上记录
+  const S=state.S;if(!S||!isQ(S[i]))return;
+  const rec=getRec(),open=notesOpen(S,i),df=deferred(S[i])&&!open;
+  root.querySelectorAll('.item').forEach((it,j)=>{it.dataset.j=j;const k=rec[keyOf(i,j)];if(k)mark(it,k,df)});
+  status(root,i);
+}
+function unlock(i){   // 讲解解锁：幻灯片模式刷新讲解栏，讲义模式展开对应段落
+  const S=state.S;
+  [i,...S.map((s,k)=>deferred(s)?k:-1).filter(k=>k>=0)].forEach(k=>{if(notesOpen(S,k)){const h=document.querySelector(`.hold[data-i="${k}"]`);if(h){h.classList.add('open');h.querySelector('.say').innerHTML=notesHTML(S,k)}const el=k!==i&&document.querySelector(`section.sl[data-i="${k}"]`);if(el)arm(el,k)}});
+  if(state.note)state.note();
+}
 
 /* ---------------- home ---------------- */
 function home(){
   document.title='艺术与科技 · 线上学习';document.body.classList.remove('mode-slides','lock');
   const seen=store.get('seen')||{};
-  const holes=w=>Array.from({length:6},(_,r)=>((w*7+r*5+((w*r)%3))%3)!==0);
+  const ROWS=[['目标1','艺术概念与审美分析'],['目标2','艺术×科技的案例与构想'],['目标3','历史文化与社会责任'],['布置作业','作业1—4'],['交作业','课前提交'],['小组','分组与汇报']];
+  const holes=w=>{const g=w.goals||[];return [g.includes(1),g.includes(2),g.includes(3),[3,7,10,14].includes(w.week),[5,9,12,16].includes(w.week),[5,16].includes(w.week)]};
+  const rec=getRec(),postOf=w=>{const p=w.post;if(!p||!p.a.every((a,j)=>rec[`${w.week}:${p.i}:${j}`]))return'';return `　后测 ${p.a.filter((a,j)=>rec[`${w.week}:${p.i}:${j}`]===a).length}/${p.a.length}`};
   const units=[...new Set(INDEX.map(w=>w.unit))];
   app.innerHTML=`<header class="cover weave"><div class="wrap"><div>
     <div class="kick">Art and Technology　课程代码 0101210021</div>
     <h1>艺术与科技</h1>
     <div class="sub">从一根丝，到一行代码</div>
     <p class="intro">从身上的一件衣服出发，看艺术与技术怎样一起改变我们穿的、看的和想的。16讲课件与老师讲解都在这里，可以一页页翻看，也可以连起来当讲义读。</p>
-    <div class="meta"><span>服装与服饰设计（数智时尚研发特色班）</span><span>2学分　32学时</span></div>
+    <div class="meta"><span>服装与服饰设计专业</span><span>2学分　32学时</span></div>
     <div class="btns"><a class="btn solid" href="#w01">${ic('slides')} 从第1讲开始</a><a class="btn" href="#units">${ic('grid')} 浏览16讲</a></div></div>
     <div class="collage">
       <figure><img src="img/hero/silk.jpg" alt="西汉直裾素纱襌衣"><figcaption><b>丝</b>西汉素纱襌衣，约49克</figcaption></figure>
@@ -410,21 +490,24 @@ function home(){
       <figure><img src="img/hero/ai.jpg" alt="AI生成图像"><figcaption><b>算</b>AI生成的图像</figcaption></figure>
     </div>
   </div></header>
-  <div class="strip"><div class="wrap"><div class="hd"><span>课程地图：一张“打孔卡”，每一列是一讲</span><span>点任意一列进入</span></div>
-    <div class="punch">${INDEX.map(w=>`<a class="col" href="#w${pad(w.week)}" aria-label="第${w.week}讲 ${esc(w.title)}" title="第${w.week}讲 ${esc(w.title)}">${holes(w.week).map(on=>`<span class="hole${on?' on':''}"${on?` style="background:${uinfo(w.unit)[0]}"`:''}></span>`).join('')}<span class="colnum">${w.week}</span></a>`).join('')}${[[1,6],[8,3],[12,4],[17,3]].map((g,k)=>`<span class="ulab" style="grid-column:${g[0]} / span ${g[1]}">${Object.keys(UNIT)[k]}<span>${Object.values(UNIT)[k][2]}</span></span>`).join('')}</div>
+  <div class="strip"><div class="wrap"><div class="hd"><span>课程地图：一张“打孔卡”，每一列是一讲，每一行是一件事</span><span>点任意一列进入</span></div>
+    <div class="pwrap"><div class="rowl" aria-hidden="true">${ROWS.map(r=>`<span><b>${r[0]}</b><small>${r[1]}</small></span>`).join('')}</div><div class="punch">${INDEX.map(w=>{const h=holes(w),lab=ROWS.map((r,k)=>h[k]?r[0]:'').filter(Boolean).join('、');return `<a class="col" href="#w${pad(w.week)}" aria-label="第${w.week}讲 ${esc(w.title)}：${lab}" title="第${w.week}讲 ${esc(w.title)}">${h.map(on=>`<span class="hole${on?' on':''}"${on?` style="background:${uinfo(w.unit)[0]}"`:''}></span>`).join('')}<span class="colnum">${w.week}</span></a>`}).join('')}${[[1,6],[8,3],[12,4],[17,3]].map((g,k)=>`<span class="ulab" style="grid-column:${g[0]} / span ${g[1]}">${Object.keys(UNIT)[k]}<span>${Object.values(UNIT)[k][2]}</span></span>`).join('')}</div></div>
+    <div class="keyl"><span><span class="hole on" style="background:var(--ind)"></span>实心孔：这一讲涉及</span><span><span class="hole"></span>空心孔：不涉及</span><span>目标1—3是课程大纲里的三个课程目标；作业在第3、7、10、14讲布置，第5、9、12、16讲课前交。</span></div>
     </div></div>
   <section class="wrap" id="units">
     <div class="sec-h"><h2>16讲一览</h2><input class="search" id="q" type="search" placeholder="搜索：提花、AI、夏布、版权……" aria-label="搜索讲题"></div>
-    ${units.map(u=>`<div class="unit" data-unit><h3><span class="sw" style="background:${uinfo(u)[0]}"></span>${esc(u)}<small>${INDEX.filter(w=>w.unit===u).length}讲</small></h3><div class="grid">${INDEX.filter(w=>w.unit===u).map(w=>`<a class="lec" href="#w${pad(w.week)}" data-k="${esc(w.title+w.content+w.q)}"><div class="ph"><img loading="lazy" src="${esc(w.thumbS)}" alt=""><span class="no">第${w.week}讲</span></div><h4>${esc(w.title)}</h4><p class="q">${esc(w.q)}</p>${seen[w.week]!=null?`<p class="done">上次看到第${seen[w.week]+1}页 / 共${w.n}页</p>`:''}</a>`).join('')}</div></div>`).join('')}
+    ${units.map(u=>`<div class="unit" data-unit><h3><span class="sw" style="background:${uinfo(u)[0]}"></span>${esc(u)}<small>${INDEX.filter(w=>w.unit===u).length}讲</small></h3><div class="grid">${INDEX.filter(w=>w.unit===u).map(w=>`<a class="lec" href="#w${pad(w.week)}" data-k="${esc(w.title+w.content+w.q)}"><div class="ph"><img loading="lazy" src="${esc(w.thumbS)}" alt=""><span class="no">第${w.week}讲</span></div><h4>${tt(w.title)}</h4><p class="q">${esc(w.q)}</p>${seen[w.week]!=null||postOf(w)?`<p class="done">${seen[w.week]!=null?`上次看到第${seen[w.week]+1}页 / 共${w.n}页`:''}${postOf(w)}</p>`:''}</a>`).join('')}</div></div>`).join('')}
     <p id="none" class="q" hidden style="margin-top:24px">没有找到相关讲次，换个关键词试试。</p>
     <div class="sec-h"><h2>怎样用这份资料</h2></div>
     <div class="tips">
       <div class="tip">${ic('slides')}<h3>幻灯片</h3><p>左右滑动或按方向键翻页，下方同步显示老师讲解。点图片可以放大看细节。</p></div>
       <div class="tip">${ic('read')}<h3>讲义</h3><p>每页课件和讲解连成一篇文章，适合课前预习、课后复习和写期末论文前回顾。</p></div>
-      <div class="tip">${ic('question')}<h3>先测后学</h3><p>每讲都有前测、即时检测和后测。点选项立刻看到答案和解释。</p></div>
+      <div class="tip">${ic('question')}<h3>先测后学</h3><p>课前小测先凭直觉选，学完做后测时再对答案；即时检测和后测点选项就出解析。答完一页，才显示这一页的老师讲解。</p></div>
+      <div class="tip">${ic('file')}<h3>我的记录</h3><p>看到第几页、每道题选了什么，只记在你这台设备的浏览器里，老师看不到；课堂成绩以课上和作业为准。<br><button type="button" class="clr" id="clr">清除本机上的记录</button></p></div>
     </div>
     <footer>《艺术与科技》课程线上学习资料，江西服装学院服装设计学院。内容与课堂课件一致，仅供本课程教学使用。图片来自公有领域、知识共享许可或博物馆开放获取资源，作者与许可标注在每张图下方。</footer>
   </section>`;
+  document.getElementById('clr').onclick=()=>{try{localStorage.removeItem('rec');localStorage.removeItem('seen')}catch(e){}home()};
   const q=document.getElementById('q');
   q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let n=0;
     document.querySelectorAll('.lec').forEach(a=>{const ok=!v||a.dataset.k.toLowerCase().includes(v);a.hidden=!ok;if(ok)n++});
@@ -448,10 +531,10 @@ async function lecture(n){
     <a class="ib" href="#" aria-label="课程首页">${ic('home')}</a>
     <span class="ttl">第${n}讲　${esc(d.title)}</span>
     <div class="seg" role="group" aria-label="显示方式"><button data-m="slides" aria-pressed="${state.mode==='slides'}">${ic('slides')}<span class="lbl">幻灯片</span></button><button data-m="read" aria-pressed="${state.mode==='read'}">${ic('read')}<span class="lbl">讲义</span></button></div>
-    <a class="ib" href="${prev?'#w'+pad(prev.week):'#'}" aria-label="上一讲" aria-disabled="${!prev}">${ic('arrowL')}</a><a class="ib" href="${next?'#w'+pad(next.week):'#'}" aria-label="下一讲" aria-disabled="${!next}">${ic('arrowR')}</a>
+    <a class="ib lecnav" href="${prev?'#w'+pad(prev.week):'#'}" aria-label="上一讲" title="${prev?'上一讲：'+esc(prev.title):''}" aria-disabled="${!prev}">${ic('lecL')}<span class="lbl2">上一讲</span></a><a class="ib lecnav" href="${next?'#w'+pad(next.week):'#'}" aria-label="下一讲" title="${next?'下一讲：'+esc(next.title):''}" aria-disabled="${!next}"><span class="lbl2">下一讲</span>${ic('lecR')}</a>
   </div></nav>
   <header class="lhead ronly" style="--uc:${uhex}"><div class="wrap"><div>
-    <div class="lnum">第${n}讲<span>${esc(d.unit)}</span></div><h1>${esc(d.title)}</h1><p class="q">${esc(hook.question||meta.q||'')}</p></div>
+    <div class="lnum">第${n}讲<span>${esc(d.unit)}</span></div><h1>${tt(d.title)}</h1><p class="q">${esc(hook.question||meta.q||'')}</p></div>
     ${meta.thumb?`<div class="hero"><img src="${esc(meta.thumb)}" alt=""></div>`:''}</div></header>
   <div class="gbox ronly"><details${innerWidth>900?' open':''}><summary>${ic('target')} 学习目标、重点难点、教材与阅读</summary><div class="goals">
     <div class="goal"><b>${ic('target')}本讲学完能做到</b><ul>${(d.study.objectives||[]).map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div>
@@ -465,7 +548,7 @@ async function lecture(n){
 }
 let deckObs=null;
 const pageCls=s=>'page'+(s.type==='cover'?' covsl':'')+(s.type==='section'?' secsl weave'+(s.bg?' hasbg'+(s.bgInv?' inv':''):''):'')+(s.type==='task'?' tasksl':'')+(s.type==='summary'?' sumsl':'');
-function inner(s,i,n,sec){const f=R[s.type]||(x=>`<h2>${esc(x.title||'')}</h2>`);return `<div class="pg"><span>${i+1} / ${n}</span><i></i><span>${esc(sec||'')}</span></div>${f(s)}${s.src?`<div class="src">资料来源：${esc(s.src)}</div>`:''}`}
+function inner(s,i,n,sec){const f=R[s.type]||(x=>`<h2>${esc(x.title||'')}</h2>`);return `<div class="pg"><span>${i+1} / ${n}</span><i></i><span>${esc(sec||'')}</span>${s.pg?`<span class="dk">课件第${s.pg}页</span>`:''}</div>${f(s)}${s.src?`<div class="src">资料来源：${esc(s.src)}</div>`:''}`}
 function fit(page){
   const f=page.querySelector('.fit');if(!f)return;
   const W=page.clientWidth,H=page.clientHeight;if(!W||!H)return;
@@ -481,11 +564,12 @@ function fit(page){
   else if(!sec){const off=Math.max(0,(H-h)*.35);f.style.transform=`translateY(${off}px) scale(${k})`}
 }
 function renderBody(d){
-  const body=document.getElementById('body');const S=d.slides,sec=sections(S);
+  const body=document.getElementById('body');const S=d.slides,sec=sections(S);state.S=S;state.note=null;
   if(deckObs){deckObs.disconnect();deckObs=null}
   if(state.mode==='read'){
     document.body.classList.remove('mode-slides','lock');
-    body.innerHTML=`<article class="read">${S.map((s,i)=>s.type==='cover'?'':slideHTML(s,i,S.length,sec[i])+(s.notes?`<p class="say">${say(s.notes)}</p>`:'')).join('')}</article>`;
+    body.innerHTML=`<article class="read">${S.map((s,i)=>s.type==='cover'?'':slideHTML(s,i,S.length,sec[i])+(s.notes?(isQ(s)?`<div class="hold${notesOpen(S,i)?' open':''}" data-i="${i}"><p class="holdmsg">${holdMsg(s)}</p><div class="say">${notesOpen(S,i)?notesHTML(S,i):''}</div></div>`:`<p class="say">${say(s.notes)}</p>`):'')).join('')}</article>`;
+    body.querySelectorAll('section.sl[data-i]').forEach(el=>arm(el,+el.dataset.i));
     return;
   }
   document.body.classList.add('mode-slides','lock');window.scrollTo(0,0);
@@ -500,9 +584,9 @@ function renderBody(d){
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const render=(el,i)=>{el.className=pageCls(S[i]);el.style.setProperty('--bgi',S[i].bg?`url("${S[i].bg}")`:'none');
     if(S[i].type==='cover'){el.innerHTML=coverHTML(S[i]);return}
-    el.innerHTML=`<div class="fit">${inner(S[i],i,S.length,sec[i])}</div>`;fit(el);el.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',()=>fit(el),{once:true})})};
+    el.innerHTML=`<div class="fit">${inner(S[i],i,S.length,sec[i])}</div>`;el.dataset.i=i;arm(el,i);fit(el);el.querySelectorAll('img').forEach(im=>{if(!im.complete)im.addEventListener('load',()=>fit(el),{once:true})})};
   const show=i=>{ct.textContent=`${i+1} / ${S.length}`;rg.value=i+1;pb.style.width=((i+1)/S.length*100)+'%';
-    const t=S[i].notes?say(S[i].notes):'（本页无讲解）';document.getElementById('tk').innerHTML=t;document.getElementById('tk2').innerHTML=t;
+    const t=notesHTML(S,i);document.getElementById('tk').innerHTML=t;document.getElementById('tk2').innerHTML=t;
     const seen=store.get('seen')||{};seen[state.week]=i;store.set('seen',seen)};
   let busy=false;
   const go=(i,anim=true)=>{
@@ -517,13 +601,13 @@ function renderBody(d){
       fl.animate([{transform:'rotateY(-100deg)',opacity:.4},{transform:'rotateY(0deg)',opacity:1}],{duration:460,easing:'cubic-bezier(.45,.05,.55,.95)'}).finished.then(()=>{render(pg,i);done()},done);
     }
   };
-  state.go=go;
+  state.go=go;state.note=()=>{const i=state.cur;if(i<0)return;const t=notesHTML(S,i);document.getElementById('tk').innerHTML=t;document.getElementById('tk2').innerHTML=t};
   document.getElementById('pv').onclick=()=>go(state.cur-1);
   document.getElementById('nx').onclick=()=>go(state.cur+1);
   rg.oninput=()=>go(rg.value-1,false);
   document.getElementById('tb').onclick=()=>openToc(S,i=>go(i,false));
   const sh=document.getElementById('sheet');
-  document.getElementById('nt').onclick=()=>sh.classList.toggle('open');
+  document.getElementById('nt').onclick=()=>{const c=document.querySelector('.present .ctrl');if(c)sh.style.setProperty('--ctrlh',Math.max(0,innerHeight-c.getBoundingClientRect().top)+'px');sh.classList.toggle('open')};
   document.getElementById('shx').onclick=()=>sh.classList.remove('open');
   const fsb=document.getElementById('fs');
   if(fsb)fsb.onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.getElementById('pres').requestFullscreen().catch(()=>{})}catch(e){}};
@@ -545,7 +629,13 @@ function openToc(S,go){
 /* ---------------- events & routing ---------------- */
 document.addEventListener('click',e=>{
   const o=e.target.closest('.opt');
-  if(o){const it=o.closest('.item');it.querySelectorAll('.opt').forEach(b=>b.classList.remove('right','wrong'));o.classList.add(o.dataset.k===it.dataset.ans?'right':'wrong');it.querySelector(`.opt[data-k="${it.dataset.ans}"]`)?.classList.add('right');it.classList.add('ans');const pg0=o.closest('.page');if(pg0)fit(pg0);return}
+  if(o){const it=o.closest('.item'),root=o.closest('[data-i]');if(!it||!root||!state.S)return;const i=+root.dataset.i,j=+it.dataset.j,s=state.S[i],key=keyOf(i,j),rec=getRec(),df=deferred(s)&&!notesOpen(state.S,i);
+    if(!rec[key]||df){rec[key]=o.dataset.k;store.set('rec',rec)}   // 只记第一次的选择；课前小测在揭晓前可以改
+    mark(it,rec[key],df);if(status(root,i))unlock(i);const pg0=o.closest('.page');if(pg0)fit(pg0);return}
+  const x=e.target.closest('button.exp');
+  if(x){const sp=document.createElement('span');sp.className='exp';sp.textContent='（参考回答：'+x.dataset.a.replace(/[。]$/,'')+'）';x.replaceWith(sp);const pg1=sp.closest('.page');if(pg1)fit(pg1);return}
+  const rd=e.target.closest('.redo');
+  if(rd&&state.S){const i=+rd.dataset.i,rec=getRec();itemsOf(state.S[i]).forEach((q,j)=>delete rec[keyOf(i,j)]);store.set('rec',rec);const y=scrollY,d=cache[state.week];if(d){renderBody(d);if(state.mode==='read')scrollTo(0,y)}return}
   const p=e.target.closest('.pic');
   if(p){document.getElementById('lbimg').src=p.dataset.src;document.getElementById('lbcap').textContent=p.dataset.cap;document.getElementById('lb').classList.add('open');document.getElementById('lbx').focus();return}
   if(e.target.closest('#lbx')||e.target.id==='lb')document.getElementById('lb').classList.remove('open');
