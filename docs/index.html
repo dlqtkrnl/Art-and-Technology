@@ -374,7 +374,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ic=n=>`<span class="svg" aria-hidden="true">${ICONS[n]||ICONS.sparkles||''}</span>`;
 const uinfo=u=>UNIT[(u||'').slice(0,3)]||['var(--ind)','#1b3794',''];
 const pad=n=>String(n).padStart(2,'0');
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const MEM={};const store={get(k){try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}return k in MEM?MEM[k]:null},set(k,v){MEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){delete MEM[k];try{localStorage.removeItem(k)}catch(e){}}};
 const expBtn=a=>`<button type="button" class="exp" data-a="${a}">参考回答（先自己想，再点开）</button>`;
 const say=t=>esc(t).replace(/（预期(?:回答)?[：:]([^）]*)）/g,(m,a)=>expBtn(a)).replace(/预期(?:回答)?[：:]([^。！？]*[。！？]?)/g,(m,a)=>expBtn(a));
 const nbq=h=>h.replace(/[“《‘][^“”《》‘’]{1,10}[”》’]/g,m=>`<span class="nb">${m}</span>`);   // 引号、书名号里的短词不拆行
@@ -507,7 +507,7 @@ function home(){
     </div>
     <footer>《艺术与科技》课程线上学习资料，江西服装学院服装设计学院。内容与课堂课件一致，仅供本课程教学使用。图片来自公有领域、知识共享许可或博物馆开放获取资源，作者与许可标注在每张图下方。</footer>
   </section>`;
-  document.getElementById('clr').onclick=()=>{try{localStorage.removeItem('rec');localStorage.removeItem('seen')}catch(e){}home()};
+  document.getElementById('clr').onclick=()=>{store.del('rec');store.del('seen');home()};
   const q=document.getElementById('q');
   q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let n=0;
     document.querySelectorAll('.lec').forEach(a=>{const ok=!v||a.dataset.k.toLowerCase().includes(v);a.hidden=!ok;if(ok)n++});
