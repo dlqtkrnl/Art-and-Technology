@@ -508,7 +508,7 @@ function home(){
       <div class="tip">${ic('read')}<h3>讲义</h3><p>每页课件和讲解连成一篇文章，适合课前预习、课后复习和写期末论文前回顾。</p></div>
       <div class="tip">${ic('question')}<h3>先测后学</h3><p>课前小测先凭直觉选，学完做后测时再对答案；即时检测和后测点选项就出解析。答完一页，才显示这一页的讲解词。</p></div>
       <div class="tip">${ic('file')}<h3>我的记录</h3><p>看到第几页、每道题选了什么，只记在你这台设备的浏览器里，老师看不到；课堂成绩以课上和作业为准。<br><button type="button" class="clr" id="clr">清除本机上的记录</button></p></div>
-      <div class="tip">${ic('file')}<h3>我的一件衣服档案</h3><p>第1—8讲课内“动手做”的记录册，一讲一页，第9周课前交；纸质版课上发。<br><a class="clr" href="files/dangan.docx" download="艺术与科技_我的一件衣服档案（学生用）.docx">下载电子版（Word）</a></p></div>
+      <div class="tip">${ic('file')}<h3>我的一件衣服档案</h3><p>第1—8讲课内“动手做”的记录册，一讲一页，第9周课前交；纸质版课上发。<br>${/github\.io$/.test(location.hostname)?'<a class="clr" href="files/dangan.docx" download="艺术与科技_我的一件衣服档案（学生用）.docx">下载Word版</a>　':''}<a class="clr" href="files/dangan.pdf" download="艺术与科技_我的一件衣服档案（学生用）.pdf">下载PDF版</a></p></div>
     </div>
     <footer>《艺术与科技》课程线上学习资料，江西服装学院服装设计学院。内容与课堂课件一致，仅供本课程教学使用。图片来自公有领域、知识共享许可或博物馆开放获取资源，作者与许可标注在每张图下方。</footer>
   </section>`;
